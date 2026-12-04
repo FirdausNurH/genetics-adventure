@@ -1,0 +1,3101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENETICS ADVENTURE — Petualangan Dunia Pewarisan Sifat</title>
+
+  <!-- Tailwind CSS for responsive layout & utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Teacher Dashboard visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Fredoka (3D/playful headings) + Plus Jakarta Sans & Inter (clean readability) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            lab: {
+              dark: '#090d1f',
+              card: '#111836',
+              purple: '#7c3aed',
+              blue: '#2563eb',
+              cyan: '#06b6d4',
+              green: '#10b981',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-deep: #070b1a;
+      --bg-surface: rgba(17, 24, 54, 0.82);
+      --accent-cyan: #22d3ee;
+      --accent-purple: #a855f7;
+      --accent-green: #34d399;
+      --accent-blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background: radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.28), transparent 42%),
+                  radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.24), transparent 45%),
+                  radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.2), transparent 50%),
+                  linear-gradient(160deg, #060916 0%, #0d132e 52%, #081224 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-game {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Futuristic lab grid overlay */
+    .lab-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* 3D Tactile Game Buttons */
+    .btn-3d {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.015);
+      filter: brightness(1.06);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px) scale(0.985);
+    }
+
+    .btn-primary-3d {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 48%, #8b5cf6 100%);
+      box-shadow: 0 6px 0 #1e1b4b, 0 12px 24px rgba(59, 130, 246, 0.35);
+    }
+    .btn-primary-3d:active:not(:disabled) {
+      box-shadow: 0 2px 0 #1e1b4b, 0 5px 12px rgba(59, 130, 246, 0.25);
+    }
+
+    .btn-green-3d {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 5px 0 #064e3b, 0 10px 20px rgba(16, 185, 129, 0.3);
+    }
+    .btn-green-3d:active:not(:disabled) {
+      box-shadow: 0 2px 0 #064e3b;
+    }
+
+    .btn-amber-3d {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      box-shadow: 0 5px 0 #7c2d12, 0 10px 20px rgba(245, 158, 11, 0.3);
+    }
+    .btn-amber-3d:active:not(:disabled) {
+      box-shadow: 0 2px 0 #7c2d12;
+    }
+
+    /* Smooth animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(34, 211, 238, 0.35), 0 0 36px rgba(168, 85, 247, 0.2); }
+      50% { box-shadow: 0 0 28px rgba(34, 211, 238, 0.6), 0 0 48px rgba(168, 85, 247, 0.38); }
+    }
+    @keyframes titleReveal {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-12vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+    }
+
+    .animate-float { animation: floatSlow 4.5s ease-in-out infinite; }
+    .animate-float-delayed { animation: floatSlow 5.5s ease-in-out 1.2s infinite; }
+    .animate-glow { animation: pulseGlow 3.2s ease-in-out infinite; }
+    .animate-title { animation: titleReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-spin-slow { animation: spinSlow 24s linear infinite; }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+      border-radius: 3px;
+    }
+
+    /* Certificate Gold Frame */
+    .certificate-frame {
+      background: #ffffff;
+      color: #0f172a;
+      border: 10px solid transparent;
+      border-image: linear-gradient(135deg, #d97706, #fbbf24, #b45309, #fde68a, #d97706) 1;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 3px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.65); }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-certificate {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="lab-grid selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- Toast / Non-blocking Notification Banner -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Confetti Layer -->
+  <div id="confettiLayer" class="pointer-events-none fixed inset-0 z-50 overflow-hidden hidden"></div>
+
+  <!-- Top Utility Bar (Audio Controls & Active Mode Indicator) -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-cyan-500/20 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <button onclick="navigateTo('cover')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition">
+          <!-- DNA Icon -->
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M7 2c0 5 10 5 10 10s-10 5-10 10" />
+            <path d="M17 2c0 5-10 5-10 10s10 5 10 10" />
+            <line x1="8" y1="6" x2="16" y2="6" />
+            <line x1="9" y1="12" x2="15" y2="12" />
+            <line x1="8" y1="18" x2="16" y2="18" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-game text-sm sm:text-base font-bold bg-gradient-to-r from-cyan-300 via-blue-300 to-purple-300 bg-clip-text text-transparent">
+            GENETICS ADVENTURE
+          </span>
+          <span class="hidden md:inline-block ml-2 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+            IPA SMP Kelas IX • Fase D
+          </span>
+        </div>
+      </button>
+
+      <!-- Audio Controls + Quick Navigation -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Music Toggle -->
+        <button id="musicToggleBtn" onclick="toggleMusic()" title="Nyalakan / Matikan Musik Latar"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700/90 border border-cyan-400/30 text-cyan-200 transition cursor-pointer">
+          <span id="musicIcon">🎵</span>
+          <span id="musicStatusLabel">Musik: ON</span>
+        </button>
+
+        <!-- Volume Slider -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-700/80">
+          <span class="text-xs text-slate-300" title="Volume Musik">🔊</span>
+          <input id="volumeSlider" type="range" min="0" max="100" value="25" oninput="changeVolume(this.value)"
+            class="w-20 accent-cyan-400 cursor-pointer" aria-label="Pengaturan volume musik" />
+          <span id="volumeLabel" class="text-[11px] font-mono text-cyan-300 w-8 text-right">25%</span>
+        </div>
+
+        <!-- Leaderboard Button (Only shown when Teacher enables it OR when Teacher is logged in) -->
+        <button id="leaderboardNavBtn" onclick="openLeaderboardModal()"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 transition cursor-pointer">
+          <span>🏆</span>
+          <span class="hidden sm:inline">Peringkat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main id="appRoot" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 min-h-[calc(100vh-120px)]">
+    <!-- Dynamic views rendered here via JavaScript -->
+  </main>
+
+  <!-- Discreet Footer with LOGIN GURU & Architecture Note -->
+  <footer class="max-w-7xl mx-auto px-3 sm:px-6 py-5 mt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 no-print">
+    <div class="text-center sm:text-left">
+      <p>GENETICS ADVENTURE: Petualangan Dunia Pewarisan Sifat • Kurikulum Merdeka IPA SMP Kelas IX</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">
+        Mode Simulasi Browser: penyimpanan lokal & verifikasi klien aktif. Untuk produksi wajib menggunakan server backend, hash password, validasi timer server, & RBAC.
+      </p>
+    </div>
+    <button onclick="openTeacherLoginModal()"
+      class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-purple-950/70 text-slate-400 hover:text-purple-200 border border-slate-800 hover:border-purple-500/40 transition text-[11px] font-medium tracking-wide cursor-pointer shrink-0">
+      🔐 LOGIN GURU
+    </button>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Panduan Permainan -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 no-print">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-7 border border-cyan-400/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-game text-2xl text-cyan-300 flex items-center gap-2">
+          <span>📘</span> PANDUAN PERMAINAN
+        </h3>
+        <button onclick="closeModal('guideModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-indigo-950/60 border border-indigo-500/30">
+          <h4 class="font-bold text-cyan-300 mb-1.5">1. Struktur 4 Level Petualangan (20 Soal)</h4>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li><strong class="text-white">Level 1 – Genetic Explorer:</strong> Pengenalan pewarisan sifat, DNA, gen, kromosom, & alel (5 soal).</li>
+            <li><strong class="text-white">Level 2 – Mendel's Secret:</strong> Gregor Mendel, Hukum Mendel I, dominan/resesif, genotipe & fenotipe (5 soal).</li>
+            <li><strong class="text-white">Level 3 – Punnett Square Challenge:</strong> Persilangan monohibrid, gamet, diagram Punnett, & rasio (5 soal).</li>
+            <li><strong class="text-white">Level 4 – Genetic Master:</strong> Analisis kasus, penerapan Hukum Mendel, & pemecahan masalah (5 soal).</li>
+          </ul>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-emerald-950/45 border border-emerald-500/30">
+            <h4 class="font-bold text-emerald-300 mb-1">⏱️ Waktu & Skor</h4>
+            <p class="text-slate-300 text-xs sm:text-sm">Setiap soal berdurasi <strong>30 detik</strong>. Jawaban benar bernilai <strong>+20 poin</strong> (maks. 100/level, 400 total). Salah atau habis waktu = 0 poin.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-950/50 border border-purple-500/30">
+            <h4 class="font-bold text-purple-300 mb-1">🔒 Sekali Jawab & Kelulusan</h4>
+            <p class="text-slate-300 text-xs sm:text-sm">Jawaban langsung terkunci setelah dipilih beserta pembahasan singkat. Target tiap level adalah <strong>≥ 60 poin</strong>.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-950/40 border border-amber-500/30">
+          <h4 class="font-bold text-amber-300 mb-1">🏅 Sertifikat Digital</h4>
+          <p class="text-slate-300 text-xs sm:text-sm">Selesaikan seluruh 20 soal untuk mendapatkan <strong>Certificate of Achievement</strong> lengkap dengan nilai akhir, predikat, dan fitur cetak/unduh PDF.</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button onclick="closeModal('guideModal')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm cursor-pointer">Tutup</button>
+        <button id="guideStartLevelBtn" onclick="startAdventureFromGuide()" class="hidden px-6 py-2.5 rounded-xl btn-primary-3d btn-3d text-white font-bold text-sm cursor-pointer">
+          Masuk ke Level 1 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tentang Game -->
+  <div id="aboutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 no-print">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-7 border border-purple-400/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-game text-2xl text-purple-300 flex items-center gap-2">
+          <span>🧬</span> TENTANG GENETICS ADVENTURE
+        </h3>
+        <button onclick="closeModal('aboutModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+        <p>
+          <strong>GENETICS ADVENTURE: Petualangan Dunia Pewarisan Sifat</strong> dirancang sebagai media pembelajaran interaktif IPA SMP Kelas IX selaras dengan <strong>Kurikulum Merdeka (Fase D)</strong>. Siswa diajak berperan sebagai ilmuwan muda yang meneliti DNA, kromosom, alel, eksperimen kacang ercis Gregor Mendel, hingga analisis persilangan monohibrid.
+        </p>
+        <div class="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/25">
+          <h4 class="font-bold text-cyan-300 mb-1.5">🛡️ Arsitektur Keamanan & Catatan Implementasi</h4>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Pada lingkungan uji coba peramban ini, data sesi siswa, riwayat jawaban, dan status papan peringkat disimulasikan menggunakan penyimpanan lokal peramban dengan penguncian sesi dan alur autentikasi guru terpisah. Pada deployment produksi nyata, seluruh autentikasi guru (dengan password ter-<em>hash</em> dan RBAC), penyimpanan hasil permanen, validasi timer sisi server, serta penerbitan sertifikat wajib dijalankan melalui API backend yang aman di atas HTTPS.
+          </p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button onclick="closeModal('aboutModal')" class="px-6 py-2.5 rounded-xl btn-primary-3d btn-3d text-white font-bold text-sm cursor-pointer">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Login Guru -->
+  <div id="teacherLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 no-print">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-purple-500/40 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
+            Akses Terbatas • RBAC
+          </span>
+          <h3 class="font-game text-2xl text-white mt-1.5">LOGIN GURU</h3>
+        </div>
+        <button onclick="closeModal('teacherLoginModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-4">
+        Halaman khusus administrator/guru IPA untuk membuka <strong>Teacher Control Center</strong>. Kredensial tidak ditampilkan pada halaman siswa.
+      </p>
+
+      <form id="teacherLoginForm" onsubmit="handleTeacherLogin(event)" class="space-y-4">
+        <div>
+          <label for="teacherEmailInput" class="block text-xs font-semibold text-slate-300 mb-1">Email / Username Guru</label>
+          <input id="teacherEmailInput" type="email" required autocomplete="username" placeholder="nama-guru@sekolah.sch.id"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-purple-400 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="teacherPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1">Kata Sandi</label>
+          <input id="teacherPasswordInput" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-purple-400 focus:outline-none text-sm text-white" />
+        </div>
+        <div id="teacherLoginError" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200"></div>
+
+        <button type="submit" class="w-full py-3 rounded-xl btn-primary-3d btn-3d text-white font-bold text-sm cursor-pointer">
+          Masuk ke Teacher Control Center
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Leaderboard Siswa (Hanya tampil jika diaktifkan oleh guru atau guru sedang login) -->
+  <div id="leaderboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 no-print">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 border border-amber-400/35 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-game text-2xl text-amber-300 flex items-center gap-2">
+          <span>🏆</span> PAPAN PERINGKAT GENETICS ADVENTURE
+        </h3>
+        <button onclick="closeModal('leaderboardModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">
+        Diurutkan berdasarkan Total Skor tertinggi; jika skor sama, waktu pengerjaan total lebih cepat menjadi penentu peringkat.
+      </p>
+      <div id="leaderboardContent" class="overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Detail Hasil Siswa (Untuk Guru) -->
+  <div id="studentDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 no-print">
+    <div class="glass-panel rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 border border-cyan-400/35 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-game text-2xl text-cyan-300">📋 DETAIL HASIL PENGERJAAN SISWA</h3>
+        <button onclick="closeModal('studentDetailModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="studentDetailBody" class="space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Sertifikat Digital -->
+  <div id="certificateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-4xl w-full my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
+        <span class="text-xs font-semibold text-amber-300 bg-amber-500/15 px-3 py-1 rounded-full border border-amber-400/30">
+          🏅 Pratinjau Sertifikat Resmi Digital
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadCertificatePDF()" class="px-4 py-2 rounded-xl btn-green-3d btn-3d text-white text-xs font-bold cursor-pointer">
+            ⬇️ DOWNLOAD PDF
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl btn-amber-3d btn-3d text-white text-xs font-bold cursor-pointer">
+            🖨️ CETAK SERTIFIKAT
+          </button>
+          <button onclick="closeModal('certificateModal')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">
+            Tutup ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="certificateRenderArea"></div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================================
+    // 1. KONFIGURASI & SIMULASI KEAMANAN / PERSISTENSI
+    // ============================================================================
+    const STORAGE_KEYS = {
+      RECORDS: 'ga_v1_student_records_db',
+      TEACHER_AUTH: 'ga_v1_teacher_auth_config',
+      TEACHER_SESSION: 'ga_v1_teacher_session_token',
+      LEADERBOARD_ENABLED: 'ga_v1_leaderboard_enabled',
+      CURRENT_SESSION: 'ga_v1_active_student_session',
+      AUDIO_PREF: 'ga_v1_audio_prefs'
+    };
+
+    const QUESTION_TIME_LIMIT = 30; // detik per soal
+    const POINTS_PER_QUESTION = 20; // 5 soal x 20 = 100 per level, 400 total
+    const PASSING_LEVEL_SCORE = 60;
+
+    // Simple deterministic hash for demo authentication (production uses bcrypt/argon2 on server)
+    function demoHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'sha256_sim_' + (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function initSecurityAndSeedData() {
+      // Seed teacher demo auth config without exposing plain credentials in UI
+      if (!localStorage.getItem(STORAGE_KEYS.TEACHER_AUTH)) {
+        const initialTeacherConfig = {
+          email: 'gurubaik123@sch.id',
+          // Stored as simulated hash; verified via auth check routine
+          passwordHash: demoHash('guru123' + ')'),
+          teacherName: 'Ibu Ratna Kusuma, S.Pd., M.Si.',
+          schoolDefault: 'SMP Negeri 1 Harapan Bangsa',
+          failedAttempts: 0,
+          lockUntil: 0,
+          mustChangePassword: true
+        };
+        localStorage.setItem(STORAGE_KEYS.TEACHER_AUTH, JSON.stringify(initialTeacherConfig));
+      }
+
+      if (localStorage.getItem(STORAGE_KEYS.LEADERBOARD_ENABLED) === null) {
+        localStorage.setItem(STORAGE_KEYS.LEADERBOARD_ENABLED, 'false');
+      }
+
+      if (!localStorage.getItem(STORAGE_KEYS.RECORDS)) {
+        const sampleRecords = [
+          {
+            sessionId: 'SES-GA-2026-801',
+            certificateNo: 'CERT-GA-2026-801A',
+            student: {
+              fullName: 'Nayla Azzahra Putri',
+              className: 'IX-A',
+              absentNo: '18',
+              schoolName: 'SMP Negeri 1 Harapan Bangsa'
+            },
+            levelScores: { 1: 100, 2: 80, 3: 100, 4: 80 },
+            totalScore: 360,
+            finalGrade: 90,
+            predicate: 'GENETICS MASTER',
+            correctCount: 18,
+            wrongCount: 2,
+            unansweredCount: 0,
+            totalDurationSec: 214,
+            completed: true,
+            completedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+            answersLog: []
+          },
+          {
+            sessionId: 'SES-GA-2026-802',
+            certificateNo: 'CERT-GA-2026-802B',
+            student: {
+              fullName: 'Raka Pratama Wijaya',
+              className: 'IX-B',
+              absentNo: '24',
+              schoolName: 'SMP Negeri 1 Harapan Bangsa'
+            },
+            levelScores: { 1: 80, 2: 80, 3: 60, 4: 80 },
+            totalScore: 300,
+            finalGrade: 75,
+            predicate: 'GENETICS ACHIEVER',
+            correctCount: 15,
+            wrongCount: 4,
+            unansweredCount: 1,
+            totalDurationSec: 268,
+            completed: true,
+            completedAt: new Date(Date.now() - 86400000).toISOString(),
+            answersLog: []
+          },
+          {
+            sessionId: 'SES-GA-2026-803',
+            certificateNo: 'CERT-GA-2026-803C',
+            student: {
+              fullName: 'Keisha Maharani',
+              className: 'IX-A',
+              absentNo: '12',
+              schoolName: 'SMP Negeri 1 Harapan Bangsa'
+            },
+            levelScores: { 1: 80, 2: 100, 3: 80, 4: 80 },
+            totalScore: 340,
+            finalGrade: 85,
+            predicate: 'GENETICS EXPERT',
+            correctCount: 17,
+            wrongCount: 3,
+            unansweredCount: 0,
+            totalDurationSec: 198,
+            completed: true,
+            completedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
+            answersLog: []
+          }
+        ];
+        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(sampleRecords));
+      }
+    }
+
+    function getStudentRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStudentRecords(records) {
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+    }
+
+    function isLeaderboardEnabled() {
+      return localStorage.getItem(STORAGE_KEYS.LEADERBOARD_ENABLED) === 'true';
+    }
+
+    function isTeacherAuthenticated() {
+      const tokenRaw = sessionStorage.getItem(STORAGE_KEYS.TEACHER_SESSION);
+      if (!tokenRaw) return false;
+      try {
+        const session = JSON.parse(tokenRaw);
+        return session && session.role === 'TEACHER_ADMIN' && session.expiresAt > Date.now();
+      } catch {
+        return false;
+      }
+    }
+
+    // ============================================================================
+    // 2. BANK SOAL (4 LEVEL × 5 SOAL = 20 SOAL KURIKULUM MERDEKA FASE D)
+    // ============================================================================
+    const LEVELS_META = {
+      1: {
+        level: 1,
+        code: 'LEVEL 1 – GENETIC EXPLORER',
+        theme: 'Mengenal Dunia Genetika',
+        badge: '🔬 Penjelajah Genetika',
+        banner: 'LEVEL 1 BERHASIL! KAMU TELAH MENJADI PENJELAJAH GENETIKA!',
+        accent: 'cyan',
+        description: 'Telusuri struktur sel, kromosom, DNA, gen, dan alel di laboratorium dasar.'
+      },
+      2: {
+        level: 2,
+        code: "LEVEL 2 – MENDEL'S SECRET",
+        theme: 'Rahasia Gregor Mendel',
+        badge: '🌱 Peneliti Kacang Ercis',
+        banner: 'LEVEL 2 BERHASIL! RAHASIA MENDEL BERHASIL KAMU PECAHKAN!',
+        accent: 'emerald',
+        description: 'Kunjungi taman percobaan kacang ercis dan pahami Hukum Mendel I serta istilah genetika.'
+      },
+      3: {
+        level: 3,
+        code: 'LEVEL 3 – PUNNETT SQUARE CHALLENGE',
+        theme: 'Tantangan Persilangan Genetika',
+        badge: '🧬 Ahli Persilangan',
+        banner: 'LEVEL 3 BERHASIL! KAMU TELAH MENGUASAI PERSILANGAN GENETIKA!',
+        accent: 'blue',
+        description: 'Gunakan diagram Punnett untuk menentukan gamet, genotipe, fenotipe, dan rasio monohibrid.'
+      },
+      4: {
+        level: 4,
+        code: 'LEVEL 4 – GENETIC MASTER',
+        theme: 'Misi Terakhir Ilmuwan Muda',
+        badge: '👑 Master Genetika',
+        banner: 'CONGRATULATIONS! KAMU TELAH MENJADI MASTER GENETIKA!',
+        accent: 'purple',
+        description: 'Selesaikan studi kasus pewarisan sifat dan analisis pola rasio Hukum Mendel.'
+      }
+    };
+
+    const QUESTION_BANK = {
+      1: [
+        {
+          id: 'L1-Q1',
+          topic: 'Pewarisan Sifat',
+          question: 'Apa yang dimaksud dengan pewarisan sifat (hereditas) pada makhluk hidup?',
+          options: [
+            'Penurunan sifat dari induk (orang tua) kepada keturunannya melalui materi genetik',
+            'Perubahan bentuk tubuh makhluk hidup akibat makan makanan tertentu setiap hari',
+            'Kemampuan tumbuhan berfotosintesis menggunakan cahaya matahari di siang hari',
+            'Proses adaptasi perilaku hewan saat musim kemarau tiba'
+          ],
+          correctIndex: 0,
+          explanation: 'Pewarisan sifat adalah proses penurunan karakter atau sifat dari induk kepada keturunannya melalui gen yang terdapat pada DNA.'
+        },
+        {
+          id: 'L1-Q2',
+          topic: 'Gen & DNA',
+          question: 'Bagian segmen DNA yang membawa informasi genetik untuk mengendalikan sifat tertentu disebut...',
+          options: [
+            'Sitoplasma',
+            'Gen',
+            'Ribosom',
+            'Vakuola'
+          ],
+          correctIndex: 1,
+          explanation: 'Gen adalah unit pewarisan sifat berupa potongan/segmen DNA tertentu yang menyandi informasi sifat makhluk hidup.'
+        },
+        {
+          id: 'L1-Q3',
+          topic: 'Fungsi DNA',
+          question: 'Apa fungsi utama DNA (Deoxyribonucleic Acid) dalam sel makhluk hidup?',
+          options: [
+            'Menghasilkan energi utama sel dalam bentuk ATP secara langsung',
+            'Menyimpan dan mewariskan informasi genetik serta mengatur sintesis protein/sifat',
+            'Mengangkut oksigen ke seluruh jaringan tubuh hewan vertebrata',
+            'Melindungi membran sel agar tidak pecah saat terkena air'
+          ],
+          correctIndex: 1,
+          explanation: 'DNA berperan menyimpan cetak biru informasi genetik yang diwariskan antargenerasi dan mengatur aktivitas/sifat sel.'
+        },
+        {
+          id: 'L1-Q4',
+          topic: 'Kromosom',
+          question: 'Apa yang dimaksud dengan kromosom di dalam inti sel?',
+          options: [
+            'Cairan kental tempat organel sel mengapung bebas',
+            'Struktur benang-benang DNA yang terpilin padat bersama protein histon pembawa gen',
+            'Bagian luar dinding sel pada tumbuhan berkayu',
+            'Zat hijau daun yang menangkap energi cahaya'
+          ],
+          correctIndex: 1,
+          explanation: 'Kromosom adalah struktur padat yang tersusun atas untaian DNA yang menggulung rapi dengan bantuan protein, tempat gen-gen tersusun.'
+        },
+        {
+          id: 'L1-Q5',
+          topic: 'Alel',
+          question: 'Apa yang dimaksud dengan alel dalam kajian genetika?',
+          options: [
+            'Variasi atau bentuk alternatif dari suatu gen pada lokus yang sama pada kromosom homolog',
+            'Jenis pembelahan sel yang hanya terjadi pada bakteri',
+            'Sel kelamin jantan pada tumbuhan berbunga',
+            'Tempat terjadinya respirasi seluler di mitokondria'
+          ],
+          correctIndex: 0,
+          explanation: 'Alel adalah bentuk alternatif dari suatu gen, misalnya alel B (biji bulat) dan alel b (biji keriput) pada gen bentuk biji.'
+        }
+      ],
+      2: [
+        {
+          id: 'L2-Q1',
+          topic: 'Sejarah Gregor Mendel',
+          question: 'Siapakah ilmuwan yang dikenal sebagai "Bapak Genetika" berkat percobaan persilangan kacang ercis (Pisum sativum)?',
+          options: [
+            'Gregor Johann Mendel',
+            'Charles Darwin',
+            'Robert Hooke',
+            'Louis Pasteur'
+          ],
+          correctIndex: 0,
+          explanation: 'Gregor Johann Mendel meneliti tanaman kacang ercis pada abad ke-19 dan merumuskan hukum dasar pewarisan sifat sehingga dijuluki Bapak Genetika.'
+        },
+        {
+          id: 'L2-Q2',
+          topic: 'Sifat Dominan',
+          question: 'Apa yang dimaksud dengan sifat dominan pada persilangan?',
+          options: [
+            'Sifat yang selalu muncul dan menutupi ekspresi sifat pasangannya (resesif) pada individu heterozigot',
+            'Sifat yang hanya muncul jika kedua alelnya sama-sama resesif',
+            'Sifat yang selalu hilang pada seluruh keturunan',
+            'Sifat yang hanya dipengaruhi suhu lingkungan tanpa gen'
+          ],
+          correctIndex: 0,
+          explanation: 'Sifat dominan terekspresi pada keturunan walaupun hanya memiliki satu alel dominan (misalnya pada genotipe Bb).'
+        },
+        {
+          id: 'L2-Q3',
+          topic: 'Genotipe vs Fenotipe',
+          question: 'Apa perbedaan utama antara genotipe dan fenotipe?',
+          options: [
+            'Genotipe adalah susunan genetik/alel (misal: BB, Bb, bb), sedangkan fenotipe adalah sifat tampak yang dapat diamati (misal: biji bulat/keriput)',
+            'Genotipe adalah warna bunga, sedangkan fenotipe adalah jumlah kromosom',
+            'Genotipe selalu terlihat mata, sedangkan fenotipe tidak pernah terlihat',
+            'Keduanya memiliki arti yang sama persis'
+          ],
+          correctIndex: 0,
+          explanation: 'Genotipe menyatakan kombinasi alel (seperti Bb), sedangkan fenotipe adalah wujud sifat yang teramati (seperti batang tinggi atau biji bulat).'
+        },
+        {
+          id: 'L2-Q4',
+          topic: 'Hukum Mendel I',
+          question: 'Apa isi pokok dari Hukum Mendel I (Hukum Segregasi)?',
+          options: [
+            'Alel-alel yang berpasangan akan memisah (bersegregasi) secara bebas saat pembentukan gamet',
+            'Semua sifat keturunan selalu merupakan gabungan rata-rata induknya',
+            'Kromosom tidak pernah memisah saat sel membelah',
+            'Sifat resesif selalu lebih kuat daripada sifat dominan'
+          ],
+          correctIndex: 0,
+          explanation: 'Hukum Mendel I (Segregasi) menyatakan bahwa pada pembentukan gamet, pasangan alel akan memisah sehingga tiap gamet menerima satu alel dari pasangannya.'
+        },
+        {
+          id: 'L2-Q5',
+          topic: 'Pembentukan Gamet',
+          question: 'Mengapa alel-alel berpisah saat pembentukan gamet?',
+          options: [
+            'Karena kromosom homolog berpisah pada pembelahan meiosis sehingga tiap gamet membawa satu salinan gen',
+            'Karena DNA rusak akibat sinar ultraviolet saat fertilisasi',
+            'Agar jumlah kromosom gamet menjadi dua kali lipat induknya',
+            'Karena sel tubuh tidak memiliki inti sel'
+          ],
+          correctIndex: 0,
+          explanation: 'Saat meiosis pembentukan gamet, pasangan kromosom homolog dipisahkan sehingga alel-alelnya terpisah ke sel gamet yang berbeda.'
+        }
+      ],
+      3: [
+        {
+          id: 'L3-Q1',
+          topic: 'Fenotipe Individu',
+          question: 'Jika alel B dominan untuk biji bulat dan alel b resesif untuk biji keriput, apakah fenotipe individu bergenotipe Bb?',
+          options: [
+            'Biji bulat',
+            'Biji keriput',
+            'Setengah bulat setengah keriput',
+            'Biji pipih berkerut'
+          ],
+          correctIndex: 0,
+          explanation: 'Karena B bersifat dominan terhadap b, maka individu Bb akan menunjukkan fenotipe dominan yaitu biji bulat.',
+          punnett: {
+            title: 'Ekspresi Genotipe Bb',
+            top: ['B', 'b'],
+            left: ['Genotipe'],
+            cells: [['B (Dominan)', 'b (Resesif)']],
+            note: 'Kehadiran alel B menutupi ekspresi alel b → Fenotipe: Biji Bulat.'
+          }
+        },
+        {
+          id: 'L3-Q2',
+          topic: 'Pembentukan Gamet',
+          question: 'Macam gamet apa saja yang dihasilkan oleh individu bergenotipe Bb berdasarkan Hukum Mendel I?',
+          options: [
+            'Gamet B dan gamet b',
+            'Hanya gamet BB saja',
+            'Hanya gamet bb saja',
+            'Gamet BB, Bb, dan bb'
+          ],
+          correctIndex: 0,
+          explanation: 'Individu heterozigot Bb memisahkan alel B dan b saat pembentukan gamet, sehingga menghasilkan gamet B dan b.'
+        },
+        {
+          id: 'L3-Q3',
+          topic: 'Persilangan Monohibrid F1',
+          question: 'Jika induk kacang ercis biji bulat homozigot (BB) disilangkan dengan biji keriput homozigot (bb), bagaimana genotipe seluruh keturunan F1?',
+          options: [
+            '100% Bb',
+            '50% BB dan 50% bb',
+            '75% BB dan 25% bb',
+            '100% bb'
+          ],
+          correctIndex: 0,
+          explanation: 'Induk BB menghasilkan gamet B, sedangkan induk bb menghasilkan gamet b. Penggabungannya menghasilkan 100% keturunan F1 bergenotipe Bb.',
+          punnett: {
+            title: 'Persilangan P1: BB × bb → F1',
+            top: ['b', 'b'],
+            left: ['B', 'B'],
+            cells: [
+              ['Bb', 'Bb'],
+              ['Bb', 'Bb']
+            ],
+            note: 'Semua kotak diagram Punnett berisi Bb (100% Bb, fenotipe biji bulat).'
+          }
+        },
+        {
+          id: 'L3-Q4',
+          topic: 'Rasio Genotipe F2',
+          question: 'Perhatikan diagram Punnett persilangan sesama F1 (Bb × Bb). Berapakah perbandingan (rasio) genotipe BB : Bb : bb pada generasi F2?',
+          options: [
+            '1 : 2 : 1',
+            '3 : 1 : 0',
+            '1 : 1 : 2',
+            '9 : 3 : 3 : 1'
+          ],
+          correctIndex: 0,
+          explanation: 'Pada persilangan Bb × Bb, diperoleh 1 BB, 2 Bb, dan 1 bb, sehingga rasio genotipe BB : Bb : bb adalah 1 : 2 : 1.',
+          punnett: {
+            title: 'Persilangan F1: Bb × Bb → F2',
+            top: ['B', 'b'],
+            left: ['B', 'b'],
+            cells: [
+              ['BB', 'Bb'],
+              ['Bb', 'bb']
+            ],
+            note: 'Rasio Genotipe (BB : Bb : bb) = 1 : 2 : 1.'
+          }
+        },
+        {
+          id: 'L3-Q5',
+          topic: 'Rasio Fenotipe F2',
+          question: 'Pada persilangan monohibrid dominansi penuh Bb × Bb (B = bulat, b = keriput), berapakah perbandingan fenotipe biji bulat : biji keriput pada F2?',
+          options: [
+            '3 : 1',
+            '1 : 1',
+            '1 : 2 : 1',
+            '2 : 2'
+          ],
+          correctIndex: 0,
+          explanation: 'Dari hasil Bb × Bb (1 BB, 2 Bb, 1 bb), yang berbiji bulat ada 3 individu (BB dan 2 Bb) dan berbiji keriput 1 individu (bb), sehingga rasionya 3 : 1.',
+          punnett: {
+            title: 'Fenotipe F2 (Bb × Bb)',
+            top: ['B', 'b'],
+            left: ['B', 'b'],
+            cells: [
+              ['BB (Bulat)', 'Bb (Bulat)'],
+              ['Bb (Bulat)', 'bb (Keriput)']
+            ],
+            note: '3 Bulat (BB, Bb, Bb) : 1 Keriput (bb) → Rasio Fenotipe 3 : 1.'
+          }
+        }
+      ],
+      4: [
+        {
+          id: 'L4-Q1',
+          topic: 'Analisis Sifat Resesif',
+          question: 'Mengapa sifat resesif (seperti biji keriput atau bunga putih pada percobaan Mendel) yang tidak tampak pada F1 dapat muncul kembali pada generasi F2?',
+          options: [
+            'Karena alel resesif tetap diwariskan pada F1 dalam keadaan tersembunyi (Bb) dan bertemu pasangan sesama alel resesif (bb) pada F2',
+            'Karena alel resesif baru diciptakan secara otomatis oleh tanaman pada generasi F2',
+            'Karena sifat dominan berubah menjadi resesif setelah berumur tua',
+            'Karena pada F2 tidak terjadi pemisahan alel'
+          ],
+          correctIndex: 0,
+          explanation: 'Pada F1 (Bb), alel resesif b tidak hilang melainkan tertutupi alel dominan B. Saat Bb disilangkan dengan Bb, peluang terbentuknya pasangan bb terbuka sehingga sifat resesif muncul kembali.'
+        },
+        {
+          id: 'L4-Q2',
+          topic: 'Analisis Persilangan Testcross',
+          question: 'Seorang peneliti menyilangkan tanaman kacang ercis berbiji bulat heterozigot (Bb) dengan tanaman berbiji keriput (bb). Bagaimana perbandingan fenotipe keturunannya?',
+          options: [
+            '50% biji bulat : 50% biji keriput (rasio 1 : 1)',
+            '100% biji bulat',
+            '75% biji bulat : 25% biji keriput (rasio 3 : 1)',
+            '100% biji keriput'
+          ],
+          correctIndex: 0,
+          explanation: 'Persilangan Bb × bb menghasilkan gamet (B, b) dan (b, b), sehingga terbentuk 50% Bb (bulat) dan 50% bb (keriput), yaitu perbandingan 1 : 1.'
+        },
+        {
+          id: 'L4-Q3',
+          topic: 'Variasi Keturunan',
+          question: 'Mengapa anak-anak dari pasangan orang tua yang sama dapat memiliki variasi sifat yang berbeda-beda (misalnya tinggi badan atau lesung pipi)?',
+          options: [
+            'Karena kombinasi alel dari gamet jantan dan betina saat pembuahan bersifat acak sehingga menghasilkan variasi genotipe',
+            'Karena setiap anak memiliki induk biologis yang berbeda',
+            'Karena genotipe orang tua berubah setiap kali melahirkan',
+            'Karena pembuahan hanya membawa satu jenis alel saja'
+          ],
+          correctIndex: 0,
+          explanation: 'Pemisahan alel saat pembentukan gamet dan penggabungan gamet secara acak saat fertilisasi menciptakan beragam kombinasi genotipe pada keturunan.'
+        },
+        {
+          id: 'L4-Q4',
+          topic: 'Penerapan Hukum Mendel',
+          question: 'Bagaimana prinsip Hukum Mendel membantu ilmuwan dan pemulia tanaman dalam kehidupan sehari-hari?',
+          options: [
+            'Membantu memprediksi peluang munculnya sifat unggul (seperti tahan hama atau buah manis) serta merancang persilangan terarah',
+            'Menghapus seluruh gen yang tidak diinginkan tanpa melalui persilangan atau bioteknologi',
+            'Membuat tanaman tidak memerlukan air maupun nutrisi lagi',
+            'Menjamin 100% keturunan selalu identik tanpa variasi'
+          ],
+          correctIndex: 0,
+          explanation: 'Prinsip pewarisan sifat Mendel menjadi dasar pemuliaan tanaman dan hewan untuk memprediksi rasio keturunan dan merakit varietas unggul.'
+        },
+        {
+          id: 'L4-Q5',
+          topic: 'Interpretasi Rasio 3:1',
+          question: 'Seorang siswa melakukan persilangan monohibrid dan memperoleh 300 biji bulat serta 100 biji keriput (rasio sekitar 3 : 1). Kesimpulan paling tepat adalah...',
+          options: [
+            'Kedua induk kemungkinan besar heterozigot (Bb × Bb) dengan dominansi penuh alel bulat (B) atas keriput (b)',
+            'Kedua induk pasti homozigot resesif (bb × bb)',
+            'Sifat keriput bersifat dominan penuh terhadap sifat bulat',
+            'Percobaan gagal karena tidak menghasilkan rasio 1 : 1 : 1 : 1'
+          ],
+          correctIndex: 0,
+          explanation: 'Rasio fenotipe sekitar 3 : 1 (300 : 100) pada persilangan satu sifat beda dengan dominansi penuh merupakan ciri khas persilangan dua individu heterozigot (Bb × Bb).'
+        }
+      ]
+    };
+
+    // ============================================================================
+    // 3. WEB AUDIO API — MUSIK LATAR INSTRUMENTAL & EFEK SUARA
+    // ============================================================================
+    const soundEngine = {
+      ctx: null,
+      masterGain: null,
+      musicGain: null,
+      sfxGain: null,
+      isPlayingMusic: false,
+      musicEnabled: true,
+      volume: 0.25,
+      schedulerTimer: null,
+      stepIndex: 0,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.volume;
+          this.masterGain.connect(this.ctx.destination);
+
+          this.musicGain = this.ctx.createGain();
+          this.musicGain.gain.value = 0.42;
+          this.musicGain.connect(this.masterGain);
+
+          this.sfxGain = this.ctx.createGain();
+          this.sfxGain.gain.value = 0.85;
+          this.sfxGain.connect(this.masterGain);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      setVolume(valPercent) {
+        const clamped = Math.max(0, Math.min(100, Number(valPercent)));
+        this.volume = clamped / 100;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.04);
+        }
+        this.savePrefs();
+      },
+
+      setMusicEnabled(enabled) {
+        this.musicEnabled = Boolean(enabled);
+        this.savePrefs();
+        if (!this.musicEnabled) {
+          this.stopMusic();
+        } else if (state.view === 'game' || state.view === 'levelBanner') {
+          this.startMusic();
+        }
+        updateAudioUI();
+      },
+
+      savePrefs() {
+        localStorage.setItem(STORAGE_KEYS.AUDIO_PREF, JSON.stringify({
+          enabled: this.musicEnabled,
+          volume: Math.round(this.volume * 100)
+        }));
+      },
+
+      loadPrefs() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUDIO_PREF) || '{}');
+          if (typeof saved.enabled === 'boolean') this.musicEnabled = saved.enabled;
+          if (typeof saved.volume === 'number') this.volume = Math.max(0, Math.min(1, saved.volume / 100));
+        } catch {}
+        const slider = document.getElementById('volumeSlider');
+        const label = document.getElementById('volumeLabel');
+        const pct = Math.round(this.volume * 100);
+        if (slider) slider.value = pct;
+        if (label) label.textContent = pct + '%';
+        updateAudioUI();
+      },
+
+      // Cheerful, upbeat science-adventure arpeggio (C major / F major / G major / A minor)
+      startMusic() {
+        if (!this.musicEnabled || this.isPlayingMusic) return;
+        this.init();
+        if (!this.ctx) return;
+
+        this.isPlayingMusic = true;
+        this.stepIndex = 0;
+
+        // Frequencies in Hz (cheerful marimba/bell-like adventure sequence)
+        const melodyNotes = [
+          523.25, 659.25, 783.99, 659.25, // C5 E5 G5 E5
+          587.33, 698.46, 880.00, 698.46, // D5 F5 A5 F5
+          659.25, 783.99, 987.77, 783.99, // E5 G5 B5 G5
+          523.25, 659.25, 783.99, 1046.50 // C5 E5 G5 C6
+        ];
+
+        const bassNotes = [
+          130.81, 130.81, 174.61, 174.61, // C3, F3
+          196.00, 196.00, 130.81, 130.81  // G3, C3
+        ];
+
+        const playStep = () => {
+          if (!this.isPlayingMusic || !this.musicEnabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          // Bright pluck/marimba note
+          const freq = melodyNotes[this.stepIndex % melodyNotes.length];
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+
+          osc.connect(gain);
+          gain.connect(this.musicGain);
+          osc.start(now);
+          osc.stop(now + 0.36);
+
+          // Soft bass every 2 steps
+          if (this.stepIndex % 2 === 0) {
+            const bFreq = bassNotes[Math.floor(this.stepIndex / 2) % bassNotes.length];
+            const bOsc = this.ctx.createOscillator();
+            const bGain = this.ctx.createGain();
+            bOsc.type = 'sine';
+            bOsc.frequency.setValueAtTime(bFreq, now);
+
+            bGain.gain.setValueAtTime(0.0001, now);
+            bGain.gain.linearRampToValueAtTime(0.18, now + 0.03);
+            bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+            bOsc.connect(bGain);
+            bGain.connect(this.musicGain);
+            bOsc.start(now);
+            bOsc.stop(now + 0.68);
+          }
+
+          this.stepIndex++;
+        };
+
+        playStep();
+        this.schedulerTimer = setInterval(playStep, 340);
+      },
+
+      stopMusic() {
+        this.isPlayingMusic = false;
+        if (this.schedulerTimer) {
+          clearInterval(this.schedulerTimer);
+          this.schedulerTimer = null;
+        }
+      },
+
+      playTone(freq, duration, type = 'sine', delay = 0, peakGain = 0.22) {
+        this.init();
+        if (!this.ctx) return;
+        const start = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(peakGain, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      },
+
+      sfxClick() {
+        this.playTone(620, 0.07, 'sine', 0, 0.16);
+      },
+
+      sfxCorrect() {
+        this.playTone(523.25, 0.12, 'triangle', 0, 0.24);
+        this.playTone(659.25, 0.12, 'triangle', 0.09, 0.24);
+        this.playTone(783.99, 0.24, 'triangle', 0.18, 0.26);
+      },
+
+      sfxWrong() {
+        this.playTone(311.13, 0.16, 'sine', 0, 0.2);
+        this.playTone(261.63, 0.24, 'sine', 0.13, 0.18);
+      },
+
+      sfxTick() {
+        this.playTone(880, 0.05, 'sine', 0, 0.12);
+      },
+
+      sfxLevelVictory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => this.playTone(n, 0.22, 'triangle', idx * 0.12, 0.25));
+      },
+
+      sfxGrandVictory() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.12, 0.24, 0.38, 0.56, 0.72];
+        fanfare.forEach((n, i) => this.playTone(n, i === fanfare.length - 1 ? 0.5 : 0.2, 'triangle', times[i], 0.28));
+      },
+
+      sfxCertificate() {
+        this.playTone(587.33, 0.14, 'sine', 0, 0.22);
+        this.playTone(880.00, 0.14, 'sine', 0.12, 0.22);
+        this.playTone(1174.66, 0.32, 'triangle', 0.24, 0.25);
+      }
+    };
+
+    function toggleMusic() {
+      soundEngine.setMusicEnabled(!soundEngine.musicEnabled);
+      soundEngine.sfxClick();
+    }
+
+    function changeVolume(val) {
+      soundEngine.setVolume(val);
+      const label = document.getElementById('volumeLabel');
+      if (label) label.textContent = val + '%';
+    }
+
+    function updateAudioUI() {
+      const icon = document.getElementById('musicIcon');
+      const label = document.getElementById('musicStatusLabel');
+      if (icon) icon.textContent = soundEngine.musicEnabled ? '🎵' : '🔇';
+      if (label) label.textContent = soundEngine.musicEnabled ? 'Musik: ON' : 'Musik: OFF';
+    }
+
+    // ============================================================================
+    // 4. STATUS APLIKASI & ALUR PERMAINAN
+    // ============================================================================
+    const state = {
+      view: 'cover', // 'cover' | 'identity' | 'game' | 'levelBanner' | 'result' | 'teacherDashboard'
+      student: null,
+      sessionId: null,
+      startedAt: null,
+      currentLevel: 1,
+      questionIndex: 0, // 0..4 within current level
+      totalAnsweredCount: 0,
+      levelScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      correctCount: 0,
+      wrongCount: 0,
+      unansweredCount: 0,
+      answersLog: [],
+      questionLocked: false,
+      timeLeft: QUESTION_TIME_LIMIT,
+      questionStartTime: null,
+      timerInterval: null,
+      lastBannerInfo: null,
+      lastCompletedRecord: null,
+      charts: {}
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        info: 'bg-slate-900/95 border-cyan-400/50 text-cyan-100',
+        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-400/50 text-rose-100',
+        warning: 'bg-amber-950/95 border-amber-400/50 text-amber-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function clearQuestionTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function navigateTo(viewName) {
+      clearQuestionTimer();
+      state.view = viewName;
+      updateLeaderboardNavVisibility();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateLeaderboardNavVisibility() {
+      const btn = document.getElementById('leaderboardNavBtn');
+      if (!btn) return;
+      if (isLeaderboardEnabled() || isTeacherAuthenticated()) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+    }
+
+    function renderCurrentView() {
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+
+      switch (state.view) {
+        case 'cover':
+          soundEngine.stopMusic();
+          root.innerHTML = renderCoverView();
+          break;
+        case 'identity':
+          root.innerHTML = renderIdentityView();
+          break;
+        case 'game':
+          root.innerHTML = renderGameView();
+          startQuestionTimer();
+          break;
+        case 'levelBanner':
+          root.innerHTML = renderLevelBannerView();
+          break;
+        case 'result':
+          soundEngine.stopMusic();
+          root.innerHTML = renderResultView();
+          break;
+        case 'teacherDashboard':
+          soundEngine.stopMusic();
+          if (!isTeacherAuthenticated()) {
+            state.view = 'cover';
+            root.innerHTML = renderCoverView();
+            showToast('Akses ditolak: silakan login sebagai guru terlebih dahulu.', 'error');
+            return;
+          }
+          root.innerHTML = renderTeacherDashboardView();
+          initTeacherCharts();
+          break;
+        default:
+          root.innerHTML = renderCoverView();
+      }
+    }
+
+    // ============================================================================
+    // 5. HALAMAN COVER / ANIMASI LABORATORIUM GENETIKA FUTURISTIK
+    // ============================================================================
+    function renderCoverView() {
+      return `
+        <section class="relative rounded-[2rem] glass-panel border border-cyan-400/25 p-5 sm:p-9 lg:p-12 overflow-hidden shadow-2xl animate-glow">
+          <!-- Ambient Glowing Orbs -->
+          <div class="hidden sm:block absolute -top-24 -left-24 w-72 h-72 rounded-full bg-purple-600/25 blur-3xl pointer-events-none"></div>
+          <div class="hidden sm:block absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+            <!-- Left Column: Title, Subtitle, CTAs -->
+            <div class="lg:col-span-7 space-y-5 text-center lg:text-left animate-title">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Laboratorium Genetika Virtual • Hukum Mendel & Pewarisan Sifat</span>
+              </div>
+
+              <h1 class="font-game text-4xl sm:text-5xl xl:text-6xl font-bold leading-tight">
+                <span class="bg-gradient-to-r from-cyan-300 via-sky-400 to-purple-400 bg-clip-text text-transparent drop-shadow">
+                  GENETICS ADVENTURE
+                </span>
+                <span class="block text-xl sm:text-2xl text-emerald-300 mt-2 font-semibold">
+                  Petualangan Dunia Pewarisan Sifat
+                </span>
+              </h1>
+
+              <p class="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto lg:mx-0 font-medium">
+                Jadilah Ilmuwan Muda dan Pecahkan Misteri Pewarisan Sifat!
+              </p>
+
+              <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                Jelajahi 4 level interaktif dengan 20 tantangan seputar DNA, gen, kromosom, alel, eksperimen kacang ercis Gregor Mendel, diagram Punnett, hingga analisis kasus genetika.
+              </p>
+
+              <!-- Main Action Buttons -->
+              <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
+                <button onclick="soundEngine.sfxClick(); navigateTo('identity')"
+                  class="w-full sm:w-auto px-7 py-4 rounded-2xl btn-primary-3d btn-3d text-white font-game text-base sm:text-lg font-bold flex items-center justify-center gap-2.5 cursor-pointer">
+                  <span>🚀</span>
+                  <span>MULAI PETUALANGAN</span>
+                </button>
+
+                <button onclick="soundEngine.sfxClick(); openGuideFromCover()"
+                  class="w-full sm:w-auto px-5 py-3.5 rounded-2xl btn-3d bg-slate-800/90 hover:bg-slate-700/90 border border-cyan-400/35 text-cyan-200 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                  <span>📘</span>
+                  <span>PANDUAN PERMAINAN</span>
+                </button>
+
+                <button onclick="soundEngine.sfxClick(); openModal('aboutModal')"
+                  class="w-full sm:w-auto px-5 py-3.5 rounded-2xl btn-3d bg-slate-800/90 hover:bg-slate-700/90 border border-purple-400/35 text-purple-200 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                  <span>🧬</span>
+                  <span>TENTANG GAME</span>
+                </button>
+              </div>
+
+              <!-- Quick Feature Pills -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 text-left">
+                <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+                  <div class="text-cyan-300 font-bold text-sm">4 Level</div>
+                  <div class="text-[11px] text-slate-400">20 Soal Terstruktur</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+                  <div class="text-purple-300 font-bold text-sm">30 Detik</div>
+                  <div class="text-[11px] text-slate-400">Timer Tiap Soal</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+                  <div class="text-emerald-300 font-bold text-sm">Maks 400 Poin</div>
+                  <div class="text-[11px] text-slate-400">Nilai & Predikat</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+                  <div class="text-amber-300 font-bold text-sm">Sertifikat</div>
+                  <div class="text-[11px] text-slate-400">Cetak & Unduh PDF</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: 3D-Style Scientist Mascot, Rotating DNA Helix, Chromosomes & Pea Plant -->
+            <div class="lg:col-span-5 relative flex flex-col items-center justify-center">
+              <div class="relative w-full max-w-md aspect-square rounded-3xl bg-gradient-to-b from-indigo-950/75 via-slate-900/80 to-emerald-950/50 border border-cyan-400/30 p-4 flex items-center justify-center overflow-hidden shadow-inner">
+                <!-- Glowing Stars & Particles -->
+                <span class="absolute top-6 left-8 w-2 h-2 rounded-full bg-cyan-300 animate-ping"></span>
+                <span class="absolute top-14 right-10 w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse"></span>
+                <span class="absolute bottom-16 left-10 w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                <span class="absolute top-1/3 left-5 text-amber-300 text-sm animate-bounce">✦</span>
+                <span class="absolute bottom-1/3 right-6 text-cyan-300 text-sm animate-pulse">✦</span>
+
+                <!-- Rotating DNA Double Helix SVG -->
+                <svg class="absolute inset-0 w-full h-full opacity-55 animate-spin-slow" viewBox="0 0 320 320" fill="none">
+                  <circle cx="160" cy="160" r="134" stroke="url(#dnaRingGrad)" stroke-width="1.5" stroke-dasharray="6 8" />
+                  <defs>
+                    <linearGradient id="dnaRingGrad" x1="0" y1="0" x2="320" y2="320">
+                      <stop offset="0%" stop-color="#22d3ee" />
+                      <stop offset="50%" stop-color="#a855f7" />
+                      <stop offset="100%" stop-color="#34d399" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+
+                <!-- Central DNA Helix + 3D Young Scientist + Pea Plant Illustration -->
+                <svg class="w-full h-full relative z-10" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="coatGrad" x1="120" y1="170" x2="240" y2="310" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#ffffff" />
+                      <stop offset="100%" stop-color="#cbd5e1" />
+                    </linearGradient>
+                    <linearGradient id="skinGrad" x1="145" y1="95" x2="215" y2="175" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#fde68a" />
+                      <stop offset="100%" stop-color="#f59e0b" />
+                    </linearGradient>
+                    <linearGradient id="hairGrad" x1="130" y1="75" x2="230" y2="130" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#7c3aed" />
+                      <stop offset="100%" stop-color="#2563eb" />
+                    </linearGradient>
+                    <radialGradient id="roundSeedGrad" cx="35%" cy="35%" r="65%">
+                      <stop offset="0%" stop-color="#86efac" />
+                      <stop offset="100%" stop-color="#15803d" />
+                    </radialGradient>
+                    <radialGradient id="wrinkledSeedGrad" cx="35%" cy="35%" r="65%">
+                      <stop offset="0%" stop-color="#fde047" />
+                      <stop offset="100%" stop-color="#ca8a04" />
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Left Floating DNA Double Helix -->
+                  <g class="animate-float">
+                    <path d="M52 55 C88 85, 22 115, 58 145 C88 170, 22 195, 56 225" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round" />
+                    <path d="M58 55 C22 85, 88 115, 52 145 C22 170, 88 195, 54 225" stroke="#c084fc" stroke-width="4.5" stroke-linecap="round" />
+                    <line x1="42" y1="78" x2="68" y2="78" stroke="#38bdf8" stroke-width="2.5" />
+                    <line x1="40" y1="108" x2="70" y2="108" stroke="#a855f7" stroke-width="2.5" />
+                    <line x1="42" y1="138" x2="68" y2="138" stroke="#34d399" stroke-width="2.5" />
+                    <line x1="40" y1="168" x2="70" y2="168" stroke="#22d3ee" stroke-width="2.5" />
+                    <line x1="42" y1="198" x2="68" y2="198" stroke="#f472b6" stroke-width="2.5" />
+                  </g>
+
+                  <!-- Right Floating Chromosome -->
+                  <g class="animate-float-delayed" transform="translate(278, 56)">
+                    <path d="M6 8 C6 0, 18 0, 18 8 L16 26 L26 24 C34 24, 34 36, 26 36 L16 34 L18 52 C18 60, 6 60, 6 52 L8 34 L-2 36 C-10 36, -10 24, -2 24 L8 26 Z" fill="#38bdf8" fill-opacity="0.35" stroke="#67e8f9" stroke-width="2.5" />
+                    <circle cx="12" cy="30" r="4" fill="#fde047" />
+                  </g>
+
+                  <!-- Pea Plant (Kacang Ercis) on Right Bottom -->
+                  <g class="animate-float" transform="translate(252, 165)">
+                    <path d="M36 145 Q32 85 44 25" stroke="#22c55e" stroke-width="5" stroke-linecap="round" />
+                    <ellipse cx="22" cy="95" rx="16" ry="9" transform="rotate(-24 22 95)" fill="#16a34a" />
+                    <ellipse cx="56" cy="75" rx="16" ry="9" transform="rotate(24 56 75)" fill="#22c55e" />
+                    <ellipse cx="24" cy="52" rx="14" ry="8" transform="rotate(-18 24 52)" fill="#4ade80" />
+                    <!-- Pea Pod -->
+                    <path d="M44 102 Q74 104 82 132 Q62 142 44 102 Z" fill="#4ade80" stroke="#15803d" stroke-width="2" />
+                    <circle cx="56" cy="114" r="4.5" fill="#166534" />
+                    <circle cx="65" cy="121" r="4.5" fill="#166534" />
+                    <circle cx="72" cy="128" r="4.5" fill="#166534" />
+                  </g>
+
+                  <!-- Friendly 3D-Style Young Scientist Character -->
+                  <g class="animate-float">
+                    <!-- Lab Coat Body -->
+                    <path d="M116 202 Q180 182 244 202 L258 320 L102 320 Z" fill="url(#coatGrad)" stroke="#94a3b8" stroke-width="2" />
+                    <!-- Inner Shirt & Tie -->
+                    <path d="M158 195 L180 245 L202 195 Z" fill="#3b82f6" />
+                    <polygon points="180,215 174,260 180,275 186,260" fill="#a855f7" />
+                    <!-- Waving Left Arm -->
+                    <path d="M116 210 Q78 188 86 154" stroke="#ffffff" stroke-width="22" stroke-linecap="round" />
+                    <circle cx="87" cy="148" r="12" fill="url(#skinGrad)" />
+                    <!-- Right Arm Holding Flask -->
+                    <path d="M244 212 Q265 245 232 262" stroke="#ffffff" stroke-width="22" stroke-linecap="round" />
+                    <circle cx="228" cy="264" r="12" fill="url(#skinGrad)" />
+                    <!-- Glowing Erlenmeyer Flask -->
+                    <path d="M214 252 L226 252 L236 276 Q238 282 230 282 L210 282 Q202 282 204 276 Z" fill="#22d3ee" fill-opacity="0.45" stroke="#67e8f9" stroke-width="2" />
+
+                    <!-- Neck & Head -->
+                    <rect x="167" y="166" width="26" height="24" rx="10" fill="url(#skinGrad)" />
+                    <ellipse cx="180" cy="132" rx="46" ry="48" fill="url(#skinGrad)" />
+                    <!-- Hair -->
+                    <path d="M134 124 Q138 72 184 74 Q228 76 226 124 Q212 96 182 98 Q150 100 134 124 Z" fill="url(#hairGrad)" />
+                    <!-- Scientist Goggles -->
+                    <rect x="144" y="114" width="32" height="24" rx="10" fill="#e0f2fe" fill-opacity="0.85" stroke="#38bdf8" stroke-width="3.5" />
+                    <rect x="184" y="114" width="32" height="24" rx="10" fill="#e0f2fe" fill-opacity="0.85" stroke="#38bdf8" stroke-width="3.5" />
+                    <line x1="176" y1="126" x2="184" y2="126" stroke="#38bdf8" stroke-width="3.5" />
+                    <!-- Eyes & Smile -->
+                    <circle cx="160" cy="126" r="4.5" fill="#0f172a" />
+                    <circle cx="200" cy="126" r="4.5" fill="#0f172a" />
+                    <circle cx="161.5" cy="124.5" r="1.5" fill="#ffffff" />
+                    <circle cx="201.5" cy="124.5" r="1.5" fill="#ffffff" />
+                    <path d="M166 150 Q180 162 194 150" stroke="#9a3412" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                  </g>
+
+                  <!-- Round & Wrinkled Seeds Legend Badges at Bottom Left -->
+                  <g transform="translate(26, 268)">
+                    <rect x="0" y="0" width="128" height="62" rx="14" fill="#0f172a" fill-opacity="0.85" stroke="#334155" />
+                    <circle cx="24" cy="21" r="9" fill="url(#roundSeedGrad)" />
+                    <text x="39" y="25" fill="#bbf7d0" font-size="11" font-weight="700">Biji Bulat (B)</text>
+                    <circle cx="24" cy="44" r="9" fill="url(#wrinkledSeedGrad)" />
+                    <path d="M19 41 Q24 46 29 41 M18 46 Q24 50 30 46" stroke="#854d0e" stroke-width="1.3" fill="none" />
+                    <text x="39" y="48" fill="#fef08a" font-size="11" font-weight="700">Keriput (b)</text>
+                  </g>
+                </svg>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-2.5 text-center">
+                Ilustrasi Ilmuwan Muda, Heliks Ganda DNA, Kromosom & Kacang Ercis (<em>Pisum sativum</em>)
+              </p>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function openGuideFromCover() {
+      const btn = document.getElementById('guideStartLevelBtn');
+      if (btn) btn.classList.add('hidden');
+      openModal('guideModal');
+    }
+
+    // ============================================================================
+    // 6. HALAMAN IDENTITAS SISWA & PANDUAN SEBELUM MULAI
+    // ============================================================================
+    function renderIdentityView() {
+      const existingDraft = state.student || {};
+      return `
+        <section class="max-w-2xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 border border-cyan-400/30 shadow-2xl">
+          <div class="flex items-center justify-between mb-5">
+            <button onclick="soundEngine.sfxClick(); navigateTo('cover')"
+              class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 flex items-center gap-1 cursor-pointer">
+              ← Kembali ke Beranda
+            </button>
+            <span class="text-xs px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
+              Langkah 1: Identitas Ilmuwan Muda
+            </span>
+          </div>
+
+          <h2 class="font-game text-2xl sm:text-3xl text-white mb-1">Data Identitas Siswa</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mb-6">
+            Lengkapi seluruh data di bawah ini untuk membuat ID sesi unik dan mencatat hasil petualanganmu.
+          </p>
+
+          <form id="studentIdentityForm" onsubmit="handleIdentitySubmit(event)" class="space-y-4">
+            <div>
+              <label for="studentFullName" class="block text-xs sm:text-sm font-semibold text-cyan-200 mb-1.5">
+                1. Nama Lengkap <span class="text-rose-400">*</span>
+              </label>
+              <input id="studentFullName" type="text" required value="${escapeHtml(existingDraft.fullName || '')}"
+                placeholder="Contoh: Aisyah Putri Ramadhani"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="studentClass" class="block text-xs sm:text-sm font-semibold text-cyan-200 mb-1.5">
+                  2. Kelas <span class="text-rose-400">*</span>
+                </label>
+                <input id="studentClass" type="text" required value="${escapeHtml(existingDraft.className || '')}"
+                  placeholder="Contoh: IX-A atau 9B"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+              </div>
+
+              <div>
+                <label for="studentAbsent" class="block text-xs sm:text-sm font-semibold text-cyan-200 mb-1.5">
+                  3. Nomor Absen <span class="text-rose-400">*</span>
+                </label>
+                <input id="studentAbsent" type="text" required value="${escapeHtml(existingDraft.absentNo || '')}"
+                  placeholder="Contoh: 07"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+              </div>
+            </div>
+
+            <div>
+              <label for="studentSchool" class="block text-xs sm:text-sm font-semibold text-cyan-200 mb-1.5">
+                4. Nama Sekolah <span class="text-rose-400">*</span>
+              </label>
+              <input id="studentSchool" type="text" required value="${escapeHtml(existingDraft.schoolName || '')}"
+                placeholder="Contoh: SMP Negeri 1 Harapan Bangsa"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-slate-800 text-xs text-slate-300 flex items-start gap-2.5">
+              <span class="text-base">🛡️</span>
+              <p>
+                Setiap identitas memiliki satu sesi permainan pada perangkat ini agar hasil tetap tertib. Setelah menekan <strong>MULAI GAME</strong>, kamu akan melihat panduan singkat sebelum masuk ke <strong>Level 1</strong>.
+              </p>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+              <button type="submit"
+                class="w-full py-3.5 px-6 rounded-2xl btn-primary-3d btn-3d text-white font-game text-base sm:text-lg font-bold cursor-pointer">
+                MULAI GAME →
+              </button>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    function handleIdentitySubmit(event) {
+      event.preventDefault();
+      soundEngine.sfxClick();
+
+      const fullName = document.getElementById('studentFullName').value.trim();
+      const className = document.getElementById('studentClass').value.trim();
+      const absentNo = document.getElementById('studentAbsent').value.trim();
+      const schoolName = document.getElementById('studentSchool').value.trim();
+
+      if (!fullName || !className || !absentNo || !schoolName) {
+        showToast('Harap isi seluruh kolom identitas siswa terlebih dahulu!', 'warning');
+        return;
+      }
+
+      // Check existing completed session for same student identity key
+      const identityKey = `${fullName.toLowerCase()}|${className.toLowerCase()}|${absentNo.toLowerCase()}|${schoolName.toLowerCase()}`;
+      const records = getStudentRecords();
+      const existingCompleted = records.find(r =>
+        r.completed &&
+        `${r.student.fullName.toLowerCase()}|${r.student.className.toLowerCase()}|${r.student.absentNo.toLowerCase()}|${r.student.schoolName.toLowerCase()}` === identityKey
+      );
+
+      if (existingCompleted) {
+        showToast(`Identitas ${fullName} (${className}, Absen ${absentNo}) sudah menyelesaikan sesi sebelumnya.`, 'warning');
+        return;
+      }
+
+      // Create unique student session ID
+      const uniqueSessionId = 'SES-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+      state.student = { fullName, className, absentNo, schoolName };
+      state.sessionId = uniqueSessionId;
+      state.startedAt = new Date().toISOString();
+
+      localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify({
+        sessionId: uniqueSessionId,
+        student: state.student,
+        startedAt: state.startedAt
+      }));
+
+      // Show Panduan Permainan modal with button to enter Level 1
+      const guideStartBtn = document.getElementById('guideStartLevelBtn');
+      if (guideStartBtn) guideStartBtn.classList.remove('hidden');
+      openModal('guideModal');
+    }
+
+    function startAdventureFromGuide() {
+      soundEngine.sfxClick();
+      closeModal('guideModal');
+
+      // Initialize fresh 20-question run
+      state.currentLevel = 1;
+      state.questionIndex = 0;
+      state.totalAnsweredCount = 0;
+      state.levelScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      state.unansweredCount = 0;
+      state.answersLog = [];
+      state.questionLocked = false;
+      state.startedAt = new Date().toISOString();
+
+      // Start background music automatically when game starts
+      soundEngine.startMusic();
+      navigateTo('game');
+    }
+
+    // ============================================================================
+    // 7. TAMPILAN PERMAINAN, TIMER 30 DETIK, SKOR & PEMBAHASAN
+    // ============================================================================
+    function getCurrentTotalScore() {
+      return (state.levelScores[1] || 0) + (state.levelScores[2] || 0) + (state.levelScores[3] || 0) + (state.levelScores[4] || 0);
+    }
+
+    function renderGameView() {
+      const levelMeta = LEVELS_META[state.currentLevel];
+      const questions = QUESTION_BANK[state.currentLevel];
+      const q = questions[state.questionIndex];
+      const totalScore = getCurrentTotalScore();
+      const overallQuestionNum = (state.currentLevel - 1) * 5 + (state.questionIndex + 1);
+      const progressPercent = Math.round(((state.questionIndex + (state.questionLocked ? 1 : 0)) / 5) * 100);
+
+      const letters = ['A', 'B', 'C', 'D'];
+
+      return `
+        <section class="space-y-4">
+          <!-- HUD Status Bar -->
+          <div class="glass-panel rounded-2xl p-3.5 sm:p-4 border border-cyan-400/25 grid grid-cols-2 sm:grid-cols-5 gap-3 items-center">
+            <div class="bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Level Saat Ini</div>
+              <div class="font-bold text-cyan-300 text-xs sm:text-sm truncate">Level ${state.currentLevel} / 4</div>
+            </div>
+
+            <div class="bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Nomor Soal</div>
+              <div class="font-bold text-white text-xs sm:text-sm">Soal ${state.questionIndex + 1}/5 <span class="text-slate-400 text-[11px]">(#${overallQuestionNum}/20)</span></div>
+            </div>
+
+            <div class="bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Dikerjakan</div>
+              <div class="font-bold text-purple-300 text-xs sm:text-sm">${state.totalAnsweredCount} / 20 Soal</div>
+            </div>
+
+            <div class="bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Skor Sementara</div>
+              <div class="font-bold text-emerald-300 text-xs sm:text-sm">${totalScore} <span class="text-[11px] text-slate-400">/ 400</span></div>
+            </div>
+
+            <!-- Timer Box -->
+            <div id="timerCard" class="col-span-2 sm:col-span-1 bg-slate-900/90 rounded-xl px-3 py-2 border border-cyan-500/35 flex items-center justify-between sm:justify-center gap-2">
+              <span class="text-[11px] text-slate-300 sm:hidden">Sisa Waktu:</span>
+              <div class="flex items-center gap-2">
+                <span class="text-base">⏱️</span>
+                <span id="timerText" class="font-mono font-extrabold text-base sm:text-lg text-cyan-300">${QUESTION_TIME_LIMIT}s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timer Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+            <div id="timerBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 transition-all duration-500" style="width: 100%;"></div>
+          </div>
+
+          <!-- Level Theme Header -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 border border-purple-400/25">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                  ${levelMeta.code}
+                </span>
+                <h2 class="font-game text-xl sm:text-2xl text-white mt-2">${levelMeta.theme}</h2>
+              </div>
+              <div class="text-right text-xs text-slate-300">
+                <div>Ilmuwan: <strong class="text-white">${escapeHtml(state.student?.fullName || 'Siswa')}</strong></div>
+                <div class="text-slate-400">Skor Level ${state.currentLevel}: <strong class="text-emerald-300">${state.levelScores[state.currentLevel]} / 100</strong></div>
+              </div>
+            </div>
+
+            <!-- Level Progress Bar -->
+            <div class="flex items-center gap-3 mb-5">
+              <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-all duration-300" style="width: ${progressPercent}%"></div>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-400">Progress Level ${progressPercent}%</span>
+            </div>
+
+            <!-- Question Prompt -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/85 border border-slate-700/80 mb-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-200">
+                  Topik: ${escapeHtml(q.topic)}
+                </span>
+                <span class="text-xs text-amber-300 font-semibold">+20 Poin jika benar</span>
+              </div>
+              <p class="text-base sm:text-lg font-semibold text-white leading-relaxed">
+                ${escapeHtml(q.question)}
+              </p>
+
+              ${q.punnett ? renderPunnettDiagram(q.punnett) : ''}
+            </div>
+
+            <!-- 4 Answer Choices (A, B, C, D) -->
+            <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${q.options.map((opt, idx) => `
+                <button id="optionBtn-${idx}" onclick="selectAnswer(${idx})"
+                  class="option-btn btn-3d text-left p-4 rounded-2xl bg-slate-900/90 hover:bg-indigo-950/75 border-2 border-slate-700/90 hover:border-cyan-400/70 transition flex items-start gap-3.5 cursor-pointer">
+                  <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/25 to-purple-500/25 border border-cyan-400/40 text-cyan-200 font-game font-bold flex items-center justify-center shrink-0">
+                    ${letters[idx]}
+                  </span>
+                  <span class="text-sm sm:text-base text-slate-100 leading-snug pt-0.5">${escapeHtml(opt)}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Explanation & Next Button (Shown immediately after answering or timeout) -->
+            <div id="explanationBox" class="hidden mt-5 p-4 sm:p-5 rounded-2xl border"></div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPunnettDiagram(punnett) {
+      return `
+        <div class="mt-4 p-4 rounded-2xl bg-indigo-950/55 border border-cyan-400/30 overflow-x-auto">
+          <div class="text-xs font-bold text-cyan-300 mb-2.5 flex items-center gap-1.5">
+            <span>🧬</span>
+            <span>Diagram Punnett: ${escapeHtml(punnett.title)}</span>
+          </div>
+          <table class="w-full max-w-md border-collapse text-center text-xs sm:text-sm">
+            <thead>
+              <tr>
+                <th class="p-2 border border-slate-700 bg-slate-900/80 text-slate-400">Gamet</th>
+                ${punnett.top.map(t => `<th class="p-2 border border-cyan-500/30 bg-cyan-950/50 text-cyan-200 font-bold">${escapeHtml(t)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${punnett.cells.map((row, rIdx) => `
+                <tr>
+                  <td class="p-2 border border-purple-500/30 bg-purple-950/50 text-purple-200 font-bold">${escapeHtml(punnett.left[rIdx] || '')}</td>
+                  ${row.map(cell => `<td class="p-2.5 border border-slate-700 bg-slate-900/85 text-emerald-200 font-semibold">${escapeHtml(cell)}</td>`).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          ${punnett.note ? `<p class="text-xs text-slate-300 mt-2.5">💡 ${escapeHtml(punnett.note)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function startQuestionTimer() {
+      clearQuestionTimer();
+      state.timeLeft = QUESTION_TIME_LIMIT;
+      state.questionStartTime = Date.now();
+      state.questionLocked = false;
+
+      state.timerInterval = setInterval(() => {
+        if (state.view !== 'game' || state.questionLocked) {
+          clearQuestionTimer();
+          return;
+        }
+
+        state.timeLeft -= 1;
+        const timerText = document.getElementById('timerText');
+        const timerBar = document.getElementById('timerBar');
+        const timerCard = document.getElementById('timerCard');
+
+        if (timerText) timerText.textContent = `${Math.max(0, state.timeLeft)}s`;
+        if (timerBar) {
+          const pct = Math.max(0, (state.timeLeft / QUESTION_TIME_LIMIT) * 100);
+          timerBar.style.width = `${pct}%`;
+          if (state.timeLeft <= 8) {
+            timerBar.className = 'h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500';
+          }
+        }
+
+        if (state.timeLeft <= 5 && state.timeLeft > 0) {
+          soundEngine.sfxTick();
+          if (timerCard) {
+            timerCard.classList.add('border-rose-500', 'bg-rose-950/50');
+          }
+          if (timerText) {
+            timerText.className = 'font-mono font-extrabold text-base sm:text-lg text-rose-300 animate-pulse';
+          }
+        }
+
+        if (state.timeLeft <= 0) {
+          clearQuestionTimer();
+          handleQuestionTimeout();
+        }
+      }, 1000);
+    }
+
+    function lockAllOptionButtons() {
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-indigo-950/75', 'hover:border-cyan-400/70', 'cursor-pointer');
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+      });
+    }
+
+    function selectAnswer(chosenIndex) {
+      if (state.questionLocked || state.view !== 'game') return;
+      state.questionLocked = true;
+      clearQuestionTimer();
+      lockAllOptionButtons();
+
+      const q = QUESTION_BANK[state.currentLevel][state.questionIndex];
+      const elapsedSec = Math.min(QUESTION_TIME_LIMIT, Math.max(1, Math.round((Date.now() - state.questionStartTime) / 1000)));
+      const isCorrect = chosenIndex === q.correctIndex;
+      const earnedPoints = isCorrect ? POINTS_PER_QUESTION : 0;
+
+      state.totalAnsweredCount += 1;
+      if (isCorrect) {
+        state.levelScores[state.currentLevel] += earnedPoints;
+        state.correctCount += 1;
+        soundEngine.sfxCorrect();
+      } else {
+        state.wrongCount += 1;
+        soundEngine.sfxWrong();
+      }
+
+      // Highlight chosen and correct buttons
+      const chosenBtn = document.getElementById(`optionBtn-${chosenIndex}`);
+      const correctBtn = document.getElementById(`optionBtn-${q.correctIndex}`);
+
+      if (chosenBtn) {
+        chosenBtn.classList.remove('opacity-75');
+        if (isCorrect) {
+          chosenBtn.classList.add('border-emerald-400', 'bg-emerald-950/70', 'ring-2', 'ring-emerald-400/40');
+        } else {
+          chosenBtn.classList.add('border-rose-400', 'bg-rose-950/70', 'ring-2', 'ring-rose-400/40');
+        }
+      }
+      if (!isCorrect && correctBtn) {
+        correctBtn.classList.remove('opacity-75');
+        correctBtn.classList.add('border-emerald-400', 'bg-emerald-950/55');
+      }
+
+      // Update live HUD score
+      const scoreEl = document.querySelector('[class*="text-emerald-300"]');
+      renderExplanationBox(
+        isCorrect ? 'correct' : 'wrong',
+        isCorrect
+          ? `Jawaban Benar! (+${POINTS_PER_QUESTION} poin • Waktu: ${elapsedSec} detik)`
+          : `Jawaban Kurang Tepat (0 poin • Kunci: ${['A', 'B', 'C', 'D'][q.correctIndex]} • Waktu: ${elapsedSec} detik)`,
+        q.explanation
+      );
+
+      state.answersLog.push({
+        level: state.currentLevel,
+        questionId: q.id,
+        question: q.question,
+        chosenIndex,
+        chosenText: q.options[chosenIndex],
+        correctIndex: q.correctIndex,
+        correctText: q.options[q.correctIndex],
+        status: isCorrect ? 'BENAR' : 'SALAH',
+        pointsEarned: earnedPoints,
+        durationSec: elapsedSec,
+        explanation: q.explanation
+      });
+    }
+
+    function handleQuestionTimeout() {
+      if (state.questionLocked || state.view !== 'game') return;
+      state.questionLocked = true;
+      lockAllOptionButtons();
+
+      const q = QUESTION_BANK[state.currentLevel][state.questionIndex];
+      state.totalAnsweredCount += 1;
+      state.unansweredCount += 1;
+      soundEngine.sfxWrong();
+
+      const correctBtn = document.getElementById(`optionBtn-${q.correctIndex}`);
+      if (correctBtn) {
+        correctBtn.classList.remove('opacity-75');
+        correctBtn.classList.add('border-emerald-400', 'bg-emerald-950/55');
+      }
+
+      renderExplanationBox(
+        'timeout',
+        `Waktu Habis! Soal Tidak Terjawab (0 poin • Kunci: ${['A', 'B', 'C', 'D'][q.correctIndex]})`,
+        q.explanation
+      );
+
+      state.answersLog.push({
+        level: state.currentLevel,
+        questionId: q.id,
+        question: q.question,
+        chosenIndex: null,
+        chosenText: 'Tidak Terjawab (Waktu Habis)',
+        correctIndex: q.correctIndex,
+        correctText: q.options[q.correctIndex],
+        status: 'TIDAK TERJAWAB',
+        pointsEarned: 0,
+        durationSec: QUESTION_TIME_LIMIT,
+        explanation: q.explanation
+      });
+    }
+
+    function renderExplanationBox(statusType, headline, explanationText) {
+      const box = document.getElementById('explanationBox');
+      if (!box) return;
+
+      const styles = {
+        correct: 'bg-emerald-950/75 border-emerald-400/50 text-emerald-100',
+        wrong: 'bg-rose-950/75 border-rose-400/50 text-rose-100',
+        timeout: 'bg-amber-950/75 border-amber-400/50 text-amber-100'
+      };
+
+      const isLastQuestionInLevel = state.questionIndex >= 4;
+      const nextBtnLabel = isLastQuestionInLevel
+        ? `Selesaikan Level ${state.currentLevel} →`
+        : 'Soal Berikutnya →';
+
+      box.className = `mt-5 p-4 sm:p-5 rounded-2xl border ${styles[statusType]}`;
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="font-bold text-sm sm:text-base">${escapeHtml(headline)}</div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <strong class="text-white">Pembahasan:</strong> ${escapeHtml(explanationText)}
+            </p>
+          </div>
+          <button onclick="advanceAfterQuestion()"
+            class="px-5 py-3 rounded-xl btn-primary-3d btn-3d text-white font-bold text-xs sm:text-sm shrink-0 cursor-pointer">
+            ${nextBtnLabel}
+          </button>
+        </div>
+      `;
+      box.classList.remove('hidden');
+    }
+
+    function advanceAfterQuestion() {
+      soundEngine.sfxClick();
+      if (state.questionIndex < 4) {
+        state.questionIndex += 1;
+        navigateTo('game');
+      } else {
+        completeCurrentLevel();
+      }
+    }
+
+    function completeCurrentLevel() {
+      clearQuestionTimer();
+      const lvl = state.currentLevel;
+      const score = state.levelScores[lvl];
+      const passedTarget = score >= PASSING_LEVEL_SCORE;
+      const meta = LEVELS_META[lvl];
+
+      state.lastBannerInfo = {
+        level: lvl,
+        score,
+        passedTarget,
+        bannerText: meta.banner,
+        badge: meta.badge,
+        isFinalLevel: lvl === 4
+      };
+
+      if (lvl === 4) {
+        soundEngine.sfxGrandVictory();
+        triggerConfettiBurst(85);
+      } else {
+        soundEngine.sfxLevelVictory();
+      }
+
+      navigateTo('levelBanner');
+    }
+
+    // ============================================================================
+    // 8. BANNER KELULUSAN LEVEL & PENYIMPANAN HASIL AKHIR
+    // ============================================================================
+    function renderLevelBannerView() {
+      const info = state.lastBannerInfo;
+      if (!info) return renderCoverView();
+
+      const statusBadge = info.passedTarget
+        ? `<span class="inline-block px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+             ✓ Target Tercapai (Skor ${info.score}/100 ≥ 60)
+           </span>`
+        : `<span class="inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+             ⚠ Belum Mencapai Target (Skor ${info.score}/100 < 60) — Tetap Bisa Melanjutkan Petualangan!
+           </span>`;
+
+      const actionButton = info.isFinalLevel
+        ? `<button onclick="finalizeAdventureAndShowResult()"
+             class="px-7 py-4 rounded-2xl btn-green-3d btn-3d text-white font-game text-base sm:text-lg font-bold cursor-pointer">
+             🏆 Lihat Hasil Akhir & Sertifikat →
+           </button>`
+        : `<button onclick="goToNextLevel()"
+             class="px-7 py-4 rounded-2xl btn-primary-3d btn-3d text-white font-game text-base sm:text-lg font-bold cursor-pointer">
+             Lanjut ke Level ${info.level + 1} →
+           </button>`;
+
+      return `
+        <section class="max-w-3xl mx-auto glass-panel rounded-[2rem] p-6 sm:p-10 text-center border border-cyan-400/35 shadow-2xl space-y-6">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-cyan-400 via-purple-500 to-emerald-400 flex items-center justify-center text-4xl shadow-lg animate-bounce">
+            ${info.isFinalLevel ? '👑' : '🧪'}
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-widest text-cyan-300">${escapeHtml(info.badge)}</div>
+            <h2 class="font-game text-2xl sm:text-4xl font-bold text-white leading-snug">
+              ${escapeHtml(info.bannerText)}
+            </h2>
+          </div>
+
+          <div>${statusBadge}</div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl mx-auto">
+            <div class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800">
+              <div class="text-xs text-slate-400">Skor Level ${info.level}</div>
+              <div class="font-game text-2xl text-cyan-300 mt-1">${info.score} / 100</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800">
+              <div class="text-xs text-slate-400">Total Skor Sementara</div>
+              <div class="font-game text-2xl text-emerald-300 mt-1">${getCurrentTotalScore()} / 400</div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-slate-900/85 border border-slate-800">
+              <div class="text-xs text-slate-400">Jawaban Benar</div>
+              <div class="font-game text-2xl text-purple-300 mt-1">${state.correctCount} / ${state.totalAnsweredCount}</div>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            ${actionButton}
+          </div>
+        </section>
+      `;
+    }
+
+    function goToNextLevel() {
+      soundEngine.sfxClick();
+      state.currentLevel += 1;
+      state.questionIndex = 0;
+      state.questionLocked = false;
+      navigateTo('game');
+    }
+
+    function computePredicate(finalGrade) {
+      if (finalGrade >= 90) return 'GENETICS MASTER';
+      if (finalGrade >= 80) return 'GENETICS EXPERT';
+      if (finalGrade >= 70) return 'GENETICS ACHIEVER';
+      if (finalGrade >= 60) return 'GENETICS EXPLORER';
+      return 'YOUNG SCIENTIST';
+    }
+
+    function getMotivationalMessage(finalGrade) {
+      if (finalGrade >= 90) {
+        return 'Luar biasa! Pemahamanmu tentang Hukum Mendel, genotipe/fenotipe, dan persilangan genetika sangat matang. Terus asah rasa ingin tahumu di bidang sains!';
+      }
+      if (finalGrade >= 80) {
+        return 'Hebat sekali! Kamu sudah menguasai sebagian besar konsep pewarisan sifat dan diagram Punnett dengan sangat baik.';
+      }
+      if (finalGrade >= 70) {
+        return 'Bagus! Kamu telah menyelesaikan petualangan dengan mantap. Pelajari kembali soal yang masih keliru agar semakin mahir.';
+      }
+      if (finalGrade >= 60) {
+        return 'Selamat atas kelulusan petualanganmu! Terus berlatih menganalisis persilangan dan istilah genetika untuk meraih predikat yang lebih tinggi.';
+      }
+      return 'Terima kasih sudah menyelesaikan seluruh 20 soal! Jangan menyerah—ulangilah materi DNA, Hukum Mendel, dan persilangan monohibrid bersama gurumu.';
+    }
+
+    function finalizeAdventureAndShowResult() {
+      soundEngine.sfxCertificate();
+
+      const totalScore = getCurrentTotalScore();
+      const finalGrade = Number(((totalScore / 400) * 100).toFixed(1));
+      const predicate = computePredicate(finalGrade);
+      const totalDurationSec = state.answersLog.reduce((acc, item) => acc + (item.durationSec || 0), 0);
+      const completedAt = new Date().toISOString();
+      const certNo = 'CERT-GA-' + new Date().getFullYear() + '-' + (state.sessionId || 'SES').slice(-6);
+
+      const record = {
+        sessionId: state.sessionId || ('SES-' + Date.now().toString(36).toUpperCase()),
+        certificateNo: certNo,
+        student: { ...state.student },
+        levelScores: { ...state.levelScores },
+        totalScore,
+        finalGrade,
+        predicate,
+        correctCount: state.correctCount,
+        wrongCount: state.wrongCount,
+        unansweredCount: state.unansweredCount,
+        totalDurationSec,
+        completed: true,
+        startedAt: state.startedAt,
+        completedAt,
+        answersLog: [...state.answersLog]
+      };
+
+      state.lastCompletedRecord = record;
+
+      // Persist to simulated database (localStorage)
+      const existing = getStudentRecords();
+      const idx = existing.findIndex(r => r.sessionId === record.sessionId);
+      if (idx >= 0) {
+        existing[idx] = record;
+      } else {
+        existing.unshift(record);
+      }
+      saveStudentRecords(existing);
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_SESSION);
+
+      showToast('Hasil permainan & sertifikat digital berhasil disimpan!', 'success');
+      navigateTo('result');
+    }
+
+    // ============================================================================
+    // 9. HALAMAN AKHIR GAME & SERTIFIKAT DIGITAL
+    // ============================================================================
+    function renderResultView() {
+      const rec = state.lastCompletedRecord;
+      if (!rec) return renderCoverView();
+
+      const correctPct = Math.round((rec.correctCount / 20) * 100);
+      const motivation = getMotivationalMessage(rec.finalGrade);
+
+      return `
+        <section class="space-y-6">
+          <!-- Victory Header Card -->
+          <div class="glass-panel rounded-[2rem] p-6 sm:p-9 border border-amber-400/35 text-center shadow-2xl relative overflow-hidden">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold mb-3">
+              <span>🏅</span>
+              <span>Misi Selesai • Sertifikat Terbit Otomatis</span>
+            </div>
+
+            <h1 class="font-game text-3xl sm:text-5xl font-bold bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 bg-clip-text text-transparent">
+              SELAMAT, ILMUWAN MUDA!
+            </h1>
+            <p class="text-base sm:text-xl text-slate-100 font-semibold mt-2">
+              Kamu telah menyelesaikan seluruh misi Genetics Adventure!
+            </p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Nama: <strong class="text-white">${escapeHtml(rec.student.fullName)}</strong> • Kelas <strong class="text-cyan-300">${escapeHtml(rec.student.className)}</strong> • Absen <strong class="text-cyan-300">${escapeHtml(rec.student.absentNo)}</strong> • ${escapeHtml(rec.student.schoolName)}
+            </p>
+
+            <!-- Summary Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 max-w-4xl mx-auto mt-6 text-left">
+              <div class="p-4 rounded-2xl bg-slate-900/85 border border-cyan-500/30">
+                <div class="text-xs text-slate-400">Total Skor</div>
+                <div class="font-game text-2xl sm:text-3xl text-cyan-300 mt-1">${rec.totalScore} <span class="text-sm text-slate-400">/ 400</span></div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-900/85 border border-emerald-500/30">
+                <div class="text-xs text-slate-400">Nilai Akhir</div>
+                <div class="font-game text-2xl sm:text-3xl text-emerald-300 mt-1">${rec.finalGrade}</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-900/85 border border-purple-500/30">
+                <div class="text-xs text-slate-400">Predikat</div>
+                <div class="font-game text-base sm:text-lg text-purple-200 mt-1.5 leading-tight">${escapeHtml(rec.predicate)}</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-900/85 border border-amber-500/30">
+                <div class="text-xs text-slate-400">Persentase Benar</div>
+                <div class="font-game text-2xl sm:text-3xl text-amber-300 mt-1">${correctPct}%</div>
+              </div>
+            </div>
+
+            <!-- Answer Breakdown & Per-Level Scores -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mt-5 text-left">
+              <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2">
+                <div class="text-xs font-bold text-cyan-300 uppercase tracking-wider">Rekap Jawaban (20 Soal)</div>
+                <div class="flex justify-between text-sm">
+                  <span class="text-emerald-300">✓ Jawaban Benar</span>
+                  <strong class="text-white">${rec.correctCount} soal</strong>
+                </div>
+                <div class="flex justify-between text-sm">
+                  <span class="text-rose-300">✕ Jawaban Salah</span>
+                  <strong class="text-white">${rec.wrongCount} soal</strong>
+                </div>
+                <div class="flex justify-between text-sm">
+                  <span class="text-amber-300">⏱ Tidak Terjawab</span>
+                  <strong class="text-white">${rec.unansweredCount} soal</strong>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2">
+                <div class="text-xs font-bold text-purple-300 uppercase tracking-wider">Skor Per Level (Maks. 100)</div>
+                ${[1, 2, 3, 4].map(lvl => {
+                  const sc = rec.levelScores[lvl] || 0;
+                  const ok = sc >= PASSING_LEVEL_SCORE;
+                  return `
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                      <span class="text-slate-200">Level ${lvl}</span>
+                      <span class="font-bold ${ok ? 'text-emerald-300' : 'text-amber-300'}">${sc} / 100 ${ok ? '(Target ✓)' : '(Perlu Latihan)'}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Motivational Message -->
+            <div class="max-w-3xl mx-auto mt-5 p-4 rounded-2xl bg-indigo-950/60 border border-indigo-400/30 text-xs sm:text-sm text-indigo-100 leading-relaxed">
+              💡 <strong>Pesan Ilmuwan:</strong> ${escapeHtml(motivation)}
+            </div>
+
+            <!-- Certificate & Home Action Buttons -->
+            <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5 mt-7">
+              <button onclick="openCertificateModal(state.lastCompletedRecord)"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-2xl btn-amber-3d btn-3d text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <span>🏅</span>
+                <span>LIHAT SERTIFIKAT</span>
+              </button>
+
+              <button onclick="downloadCertificatePDF(state.lastCompletedRecord)"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-2xl btn-green-3d btn-3d text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <span>⬇️</span>
+                <span>DOWNLOAD SERTIFIKAT</span>
+              </button>
+
+              <button onclick="soundEngine.sfxClick(); navigateTo('cover')"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-2xl btn-3d bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <span>🏠</span>
+                <span>KEMBALI KE BERANDA</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function buildCertificateHTML(rec) {
+      const dateStr = new Date(rec.completedAt || Date.now()).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      return `
+        <div class="certificate-frame print-only-certificate rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+          <!-- Side DNA & Genetics SVG Decorations -->
+          <svg class="hidden sm:block absolute left-3 top-1/2 -translate-y-1/2 w-12 h-64 opacity-25" viewBox="0 0 60 260" fill="none">
+            <path d="M12 10 C48 40, 12 70, 48 100 C12 130, 48 160, 48 190 C12 220, 48 245, 30 255" stroke="#4f46e5" stroke-width="4" />
+            <path d="M48 10 C12 40, 48 70, 12 100 C48 130, 12 160, 12 190 C48 220, 12 245, 30 255" stroke="#0891b2" stroke-width="4" />
+          </svg>
+          <svg class="hidden sm:block absolute right-3 top-1/2 -translate-y-1/2 w-12 h-64 opacity-25" viewBox="0 0 60 260" fill="none">
+            <path d="M12 10 C48 40, 12 70, 48 100 C12 130, 48 160, 48 190 C12 220, 48 245, 30 255" stroke="#7c3aed" stroke-width="4" />
+            <path d="M48 10 C12 40, 48 70, 12 100 C48 130, 12 160, 12 190 C48 220, 12 245, 30 255" stroke="#16a34a" stroke-width="4" />
+          </svg>
+
+          <div class="relative z-10 text-center max-w-2xl mx-auto">
+            <div class="flex items-center justify-center gap-2 text-xs font-bold tracking-[0.22em] text-indigo-700 uppercase mb-1">
+              <span>🧬 GENETICS ADVENTURE 🌿</span>
+            </div>
+            <h2 class="font-game text-2xl sm:text-4xl font-bold text-slate-900 tracking-wide">
+              CERTIFICATE OF ACHIEVEMENT
+            </h2>
+            <div class="w-36 h-1 mx-auto my-3 rounded-full bg-gradient-to-r from-indigo-600 via-amber-500 to-emerald-600"></div>
+
+            <p class="text-xs sm:text-sm text-slate-600 mt-3">Diberikan kepada:</p>
+            <div class="font-game text-2xl sm:text-4xl font-bold text-indigo-900 my-2 py-1 border-b-2 border-amber-400/70 inline-block px-6">
+              ${escapeHtml(rec.student.fullName)}
+            </div>
+
+            <p class="text-xs sm:text-base text-slate-700 mt-3 leading-relaxed">
+              Atas keberhasilannya menyelesaikan permainan edukatif <strong>Genetics Adventure</strong> pada materi <strong>Hukum Mendel dan Pewarisan Sifat</strong> (IPA SMP Kelas IX — Kurikulum Merdeka).
+            </p>
+
+            <!-- Student & Score Details -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-5 text-left bg-slate-50 p-4 rounded-xl border border-indigo-100">
+              <div>
+                <div class="text-[10px] uppercase text-slate-500 font-semibold">Kelas / Absen</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(rec.student.className)} • No. ${escapeHtml(rec.student.absentNo)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] uppercase text-slate-500 font-semibold">Sekolah</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(rec.student.schoolName)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] uppercase text-slate-500 font-semibold">Total Skor & Nilai</div>
+                <div class="text-xs sm:text-sm font-bold text-indigo-700">${rec.totalScore}/400 (Nilai: ${rec.finalGrade})</div>
+              </div>
+              <div>
+                <div class="text-[10px] uppercase text-slate-500 font-semibold">Predikat</div>
+                <div class="text-xs sm:text-sm font-bold text-emerald-700">${escapeHtml(rec.predicate)}</div>
+              </div>
+            </div>
+
+            <!-- Signature & Certificate Metadata -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-end pt-3 text-xs text-slate-600">
+              <div class="text-left space-y-1">
+                <div><strong>Nomor Sertifikat:</strong> <span class="font-mono text-indigo-800">${escapeHtml(rec.certificateNo)}</span></div>
+                <div><strong>Tanggal Penyelesaian:</strong> ${escapeHtml(dateStr)}</div>
+              </div>
+              <div class="text-center sm:text-right">
+                <p class="text-slate-700 font-semibold mb-8">Guru Mata Pelajaran IPA</p>
+                <div class="inline-block border-t border-slate-500 pt-1 px-6 font-bold text-slate-900">
+                  Tim Pengampu IPA • Genetics Adventure
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openCertificateModal(record) {
+      if (!record || !record.completed || (record.answersLog && record.answersLog.length > 0 && record.answersLog.length < 20)) {
+        showToast('Sertifikat hanya tersedia setelah seluruh 20 soal diselesaikan.', 'warning');
+        return;
+      }
+      soundEngine.sfxCertificate();
+      const targetArea = document.getElementById('certificateRenderArea');
+      if (targetArea) {
+        targetArea.innerHTML = buildCertificateHTML(record);
+      }
+      openModal('certificateModal');
+    }
+
+    // Generates a real downloadable PDF document using standard PDF stream construction
+    function downloadCertificatePDF(recordParam) {
+      const rec = recordParam || state.lastCompletedRecord;
+      if (!rec || !rec.completed) {
+        showToast('Selesaikan seluruh 20 soal terlebih dahulu untuk mengunduh sertifikat PDF.', 'warning');
+        return;
+      }
+
+      soundEngine.sfxCertificate();
+
+      const sanitizePdfText = (s) => String(s || '')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+
+      const dateStr = new Date(rec.completedAt || Date.now()).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      const lines = [
+        'CERTIFICATE OF ACHIEVEMENT - GENETICS ADVENTURE',
+        'Program: IPA SMP Kelas IX (Kurikulum Merdeka) - Hukum Mendel & Pewarisan Sifat',
+        '-------------------------------------------------------------------------------',
+        `Diberikan kepada : ${sanitizePdfText(rec.student.fullName)}`,
+        `Kelas / Absen   : ${sanitizePdfText(rec.student.className)} / No. ${sanitizePdfText(rec.student.absentNo)}`,
+        `Nama Sekolah    : ${sanitizePdfText(rec.student.schoolName)}`,
+        `Total Skor      : ${rec.totalScore} / 400`,
+        `Nilai Akhir     : ${rec.finalGrade} / 100`,
+        `Predikat        : ${sanitizePdfText(rec.predicate)}`,
+        `No. Sertifikat  : ${sanitizePdfText(rec.certificateNo)}`,
+        `Tanggal Terbit  : ${sanitizePdfText(dateStr)}`,
+        '-------------------------------------------------------------------------------',
+        'Guru Mata Pelajaran IPA - Genetics Adventure Digital Certificate'
+      ];
+
+      let streamContent = 'BT\n/F1 16 Tf\n54 740 Td\n';
+      lines.forEach((line, i) => {
+        if (i === 0) {
+          streamContent += `(${sanitizePdfText(line)}) Tj\n/F1 11 Tf\n0 -28 Td\n`;
+        } else {
+          streamContent += `(${sanitizePdfText(line)}) Tj\n0 -20 Td\n`;
+        }
+      });
+      streamContent += 'ET';
+
+      const objects = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+        `4 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}\nendstream\nendobj\n`,
+        '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+      ];
+
+      let pdfString = '%PDF-1.4\n';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdfString.length);
+        pdfString += obj;
+      }
+      const xrefStart = pdfString.length;
+      pdfString += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) {
+        pdfString += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      }
+      pdfString += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      const blob = new Blob([pdfString], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (rec.student.fullName || 'Siswa').replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.href = url;
+      a.download = `Sertifikat_Genetics_Adventure_${safeName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      showToast('Sertifikat PDF berhasil diunduh!', 'success');
+    }
+
+    // ============================================================================
+    // 10. AUTENTIKASI GURU & TEACHER CONTROL CENTER
+    // ============================================================================
+    function openTeacherLoginModal() {
+      soundEngine.sfxClick();
+      if (isTeacherAuthenticated()) {
+        navigateTo('teacherDashboard');
+        return;
+      }
+      const errBox = document.getElementById('teacherLoginError');
+      if (errBox) {
+        errBox.classList.add('hidden');
+        errBox.textContent = '';
+      }
+      document.getElementById('teacherLoginForm')?.reset();
+      openModal('teacherLoginModal');
+    }
+
+    function handleTeacherLogin(event) {
+      event.preventDefault();
+      soundEngine.sfxClick();
+
+      const emailInput = document.getElementById('teacherEmailInput').value.trim().toLowerCase();
+      const passInput = document.getElementById('teacherPasswordInput').value;
+      const errBox = document.getElementById('teacherLoginError');
+
+      const cfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.TEACHER_AUTH) || '{}');
+      const now = Date.now();
+
+      if (cfg.lockUntil && cfg.lockUntil > now) {
+        const remainingSec = Math.ceil((cfg.lockUntil - now) / 1000);
+        errBox.textContent = `Terlalu banyak percobaan gagal. Coba lagi dalam ${remainingSec} detik.`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const validEmail = emailInput === (cfg.email || '').toLowerCase();
+      const validPass = demoHash(passInput) === cfg.passwordHash;
+
+      if (validEmail && validPass) {
+        cfg.failedAttempts = 0;
+        cfg.lockUntil = 0;
+        localStorage.setItem(STORAGE_KEYS.TEACHER_AUTH, JSON.stringify(cfg));
+
+        const sessionObj = {
+          role: 'TEACHER_ADMIN',
+          email: cfg.email,
+          issuedAt: now,
+          expiresAt: now + 1000 * 60 * 60 * 4 // 4 jam sesi
+        };
+        sessionStorage.setItem(STORAGE_KEYS.TEACHER_SESSION, JSON.stringify(sessionObj));
+
+        closeModal('teacherLoginModal');
+        showToast('Login berhasil. Selamat datang di Teacher Control Center!', 'success');
+        navigateTo('teacherDashboard');
+      } else {
+        cfg.failedAttempts = (cfg.failedAttempts || 0) + 1;
+        if (cfg.failedAttempts >= 5) {
+          cfg.lockUntil = now + 60 * 1000; // kunci 60 detik setelah 5 gagal
+          cfg.failedAttempts = 0;
+        }
+        localStorage.setItem(STORAGE_KEYS.TEACHER_AUTH, JSON.stringify(cfg));
+
+        errBox.textContent = 'Email atau kata sandi guru tidak valid.';
+        errBox.classList.remove('hidden');
+        soundEngine.sfxWrong();
+      }
+    }
+
+    function logoutTeacher() {
+      soundEngine.sfxClick();
+      sessionStorage.removeItem(STORAGE_KEYS.TEACHER_SESSION);
+      showToast('Anda telah keluar dari sesi Teacher Control Center.', 'info');
+      navigateTo('cover');
+    }
+
+    function changeTeacherPassword(event) {
+      event.preventDefault();
+      if (!isTeacherAuthenticated()) return;
+      const newPass = document.getElementById('newTeacherPassInput').value.trim();
+      if (newPass.length < 6) {
+        showToast('Kata sandi baru minimal 6 karakter.', 'warning');
+        return;
+      }
+      const cfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.TEACHER_AUTH) || '{}');
+      cfg.passwordHash = demoHash(newPass);
+      cfg.mustChangePassword = false;
+      localStorage.setItem(STORAGE_KEYS.TEACHER_AUTH, JSON.stringify(cfg));
+      document.getElementById('newTeacherPassInput').value = '';
+      showToast('Kata sandi akun guru berhasil diperbarui!', 'success');
+    }
+
+    function toggleLeaderboardSetting(enabled) {
+      if (!isTeacherAuthenticated()) return;
+      localStorage.setItem(STORAGE_KEYS.LEADERBOARD_ENABLED, enabled ? 'true' : 'false');
+      updateLeaderboardNavVisibility();
+      showToast(
+        enabled
+          ? 'Peringkat siswa (Leaderboard) kini DIAKTIFKAN.'
+          : 'Peringkat siswa (Leaderboard) kini DINONAKTIFKAN.',
+        'info'
+      );
+    }
+
+    function renderTeacherDashboardView() {
+      if (!isTeacherAuthenticated()) return renderCoverView();
+
+      const records = getStudentRecords();
+      const completedRecords = records.filter(r => r.completed);
+      const totalStudents = records.length;
+      const completedCount = completedRecords.length;
+
+      const grades = completedRecords.map(r => Number(r.finalGrade) || 0);
+      const avgGrade = grades.length ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(1) : '0.0';
+      const highestGrade = grades.length ? Math.max(...grades) : 0;
+      const lowestGrade = grades.length ? Math.min(...grades) : 0;
+      const passedCount = completedRecords.filter(r => (Number(r.finalGrade) || 0) >= 60).length;
+
+      const classes = Array.from(new Set(records.map(r => r.student?.className).filter(Boolean)));
+      const lbEnabled = isLeaderboardEnabled();
+
+      return `
+        <section class="space-y-6">
+          <!-- Top Bar -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 border border-purple-400/35 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/35">
+                Panel Privat • Role: TEACHER_ADMIN
+              </span>
+              <h1 class="font-game text-2xl sm:text-3xl text-white mt-2">
+                TEACHER CONTROL CENTER – GENETICS ADVENTURE
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                Monitoring nilai, analisis per level & butir soal, ekspor laporan, serta pengaturan papan peringkat siswa.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-amber-400/35 text-xs font-semibold text-amber-200 cursor-pointer">
+                <input type="checkbox" ${lbEnabled ? 'checked' : ''} onchange="toggleLeaderboardSetting(this.checked)" class="accent-amber-400 w-4 h-4" />
+                <span>Tampilkan Peringkat ke Siswa</span>
+              </label>
+
+              <button onclick="openLeaderboardModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold cursor-pointer">
+                🏆 Lihat Peringkat
+              </button>
+
+              <button onclick="logoutTeacher()" class="px-4 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold cursor-pointer">
+                Logout ⎋
+              </button>
+            </div>
+          </div>
+
+          <!-- A. Statistik Ringkasan -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Total Siswa</div>
+              <div class="font-game text-2xl text-cyan-300 mt-1">${totalStudents}</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Menyelesaikan</div>
+              <div class="font-game text-2xl text-emerald-300 mt-1">${completedCount}</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Rata-Rata Nilai</div>
+              <div class="font-game text-2xl text-purple-300 mt-1">${avgGrade}</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Nilai Tertinggi</div>
+              <div class="font-game text-2xl text-amber-300 mt-1">${highestGrade}</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Nilai Terendah</div>
+              <div class="font-game text-2xl text-rose-300 mt-1">${lowestGrade}</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Capai Nilai ≥ 60</div>
+              <div class="font-game text-2xl text-emerald-300 mt-1">${passedCount}</div>
+            </div>
+          </div>
+
+          <!-- D. Grafik Analisis -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+              <h3 class="font-bold text-sm text-cyan-300 mb-3">Rata-Rata Skor Per Level (Maks. 100)</h3>
+              <div class="h-56"><canvas id="chartLevelAvg"></canvas></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+              <h3 class="font-bold text-sm text-purple-300 mb-3">Distribusi Nilai Akhir Siswa</h3>
+              <div class="h-56"><canvas id="chartScoreDist"></canvas></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+              <h3 class="font-bold text-sm text-emerald-300 mb-3">Persentase Jawaban Benar vs Salah / Kosong</h3>
+              <div class="h-56"><canvas id="chartAnswerRatio"></canvas></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+              <h3 class="font-bold text-sm text-amber-300 mb-3">Tingkat Keberhasilan Siswa (Nilai ≥ 60)</h3>
+              <div class="h-56"><canvas id="chartSuccessRate"></canvas></div>
+            </div>
+          </div>
+
+          <!-- E. Filter, Pencarian & Ekspor -->
+          <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <h3 class="font-game text-xl text-white">B. Tabel Hasil Pengerjaan Siswa</h3>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportTeacherRecordsCSV()" class="px-3.5 py-2 rounded-xl btn-green-3d btn-3d text-white text-xs font-bold cursor-pointer">
+                  📊 Ekspor CSV / Excel
+                </button>
+                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl btn-amber-3d btn-3d text-white text-xs font-bold cursor-pointer">
+                  🖨️ Cetak / PDF Laporan
+                </button>
+                <button onclick="resetTeacherDemoSession()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">
+                  🔄 Reset Sesi Guru
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="filterNameInput" type="text" oninput="renderTeacherTableRows()" placeholder="Cari nama siswa..."
+                class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none" />
+
+              <select id="filterClassSelect" onchange="renderTeacherTableRows()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none">
+                <option value="">Semua Kelas</option>
+                ${classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+              </select>
+
+              <input id="filterDateInput" type="date" onchange="renderTeacherTableRows()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none" />
+
+              <select id="sortScoreSelect" onchange="renderTeacherTableRows()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none">
+                <option value="desc">Urutkan: Skor Tertinggi → Terendah</option>
+                <option value="asc">Urutkan: Skor Terendah → Tertinggi</option>
+              </select>
+            </div>
+
+            <!-- 14-Column Student Results Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-900/95 text-cyan-300 border-b border-slate-700">
+                  <tr>
+                    <th class="p-3">No</th>
+                    <th class="p-3">Nama Siswa</th>
+                    <th class="p-3">Kelas</th>
+                    <th class="p-3">Absen</th>
+                    <th class="p-3">Sekolah</th>
+                    <th class="p-3">L1</th>
+                    <th class="p-3">L2</th>
+                    <th class="p-3">L3</th>
+                    <th class="p-3">L4</th>
+                    <th class="p-3">Total Skor</th>
+                    <th class="p-3">Nilai Akhir</th>
+                    <th class="p-3">Status</th>
+                    <th class="p-3">Tanggal & Waktu</th>
+                    <th class="p-3">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="teacherTableBody" class="divide-y divide-slate-800/80 bg-slate-950/55"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Ganti Kata Sandi Guru -->
+          <div class="glass-panel rounded-2xl p-5 border border-slate-800 max-w-xl">
+            <h4 class="font-bold text-sm text-purple-300 mb-2">🔑 Ganti Kata Sandi Akun Guru</h4>
+            <form onsubmit="changeTeacherPassword(event)" class="flex flex-col sm:flex-row gap-2.5">
+              <input id="newTeacherPassInput" type="password" minlength="6" required placeholder="Kata sandi baru (min. 6 karakter)"
+                class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-purple-400 focus:outline-none" />
+              <button type="submit" class="px-4 py-2 rounded-xl btn-primary-3d btn-3d text-white text-xs font-bold cursor-pointer">
+                Simpan Sandi
+              </button>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function getFilteredSortedRecords() {
+      const nameQ = (document.getElementById('filterNameInput')?.value || '').trim().toLowerCase();
+      const classQ = document.getElementById('filterClassSelect')?.value || '';
+      const dateQ = document.getElementById('filterDateInput')?.value || '';
+      const sortOrder = document.getElementById('sortScoreSelect')?.value || 'desc';
+
+      let list = getStudentRecords().filter(r => {
+        const matchName = !nameQ || (r.student?.fullName || '').toLowerCase().includes(nameQ);
+        const matchClass = !classQ || r.student?.className === classQ;
+        const matchDate = !dateQ || (r.completedAt || '').startsWith(dateQ);
+        return matchName && matchClass && matchDate;
+      });
+
+      list.sort((a, b) => {
+        const diff = (b.totalScore || 0) - (a.totalScore || 0);
+        if (diff !== 0) return sortOrder === 'desc' ? diff : -diff;
+        return (a.totalDurationSec || 9999) - (b.totalDurationSec || 9999);
+      });
+
+      return list;
+    }
+
+    function renderTeacherTableRows() {
+      const tbody = document.getElementById('teacherTableBody');
+      if (!tbody) return;
+
+      const list = getFilteredSortedRecords();
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400">Belum ada data hasil siswa yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((r, i) => {
+        const dt = r.completedAt
+          ? new Date(r.completedAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
+          : '-';
+        const statusText = r.completed ? 'Selesai' : 'Berjalan';
+        return `
+          <tr class="hover:bg-slate-900/70 transition">
+            <td class="p-3 font-mono text-slate-400">${i + 1}</td>
+            <td class="p-3 font-semibold text-white whitespace-nowrap">${escapeHtml(r.student?.fullName || '-')}</td>
+            <td class="p-3 text-cyan-200 whitespace-nowrap">${escapeHtml(r.student?.className || '-')}</td>
+            <td class="p-3 text-slate-300">${escapeHtml(r.student?.absentNo || '-')}</td>
+            <td class="p-3 text-slate-300 max-w-[160px] truncate">${escapeHtml(r.student?.schoolName || '-')}</td>
+            <td class="p-3 font-mono">${r.levelScores?.[1] ?? 0}</td>
+            <td class="p-3 font-mono">${r.levelScores?.[2] ?? 0}</td>
+            <td class="p-3 font-mono">${r.levelScores?.[3] ?? 0}</td>
+            <td class="p-3 font-mono">${r.levelScores?.[4] ?? 0}</td>
+            <td class="p-3 font-bold text-cyan-300">${r.totalScore ?? 0}</td>
+            <td class="p-3 font-bold text-emerald-300">${r.finalGrade ?? 0}</td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.completed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                ${statusText}
+              </span>
+            </td>
+            <td class="p-3 text-slate-400 whitespace-nowrap">${escapeHtml(dt)}</td>
+            <td class="p-3 whitespace-nowrap flex items-center gap-1.5">
+              <button onclick="openStudentDetailModal('${r.sessionId}')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 font-semibold cursor-pointer">
+                Detail
+              </button>
+              <button onclick="deleteStudentRecord('${r.sessionId}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-semibold cursor-pointer">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openStudentDetailModal(sessionId) {
+      if (!isTeacherAuthenticated()) return;
+      const rec = getStudentRecords().find(r => r.sessionId === sessionId);
+      if (!rec) return;
+
+      const body = document.getElementById('studentDetailBody');
+      const logItems = (rec.answersLog && rec.answersLog.length > 0)
+        ? rec.answersLog.map((item, idx) => {
+            const badgeClass = item.status === 'BENAR'
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+              : item.status === 'SALAH'
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+            return `
+              <div class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-cyan-300">Soal #${idx + 1} (Level ${item.level} • ${item.durationSec}s • +${item.pointsEarned} poin)</span>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full border font-bold ${badgeClass}">${escapeHtml(item.status)}</span>
+                </div>
+                <p class="font-semibold text-white text-xs sm:text-sm">${escapeHtml(item.question)}</p>
+                <div class="text-xs text-slate-300">Jawaban Siswa: <strong>${escapeHtml(item.chosenText)}</strong></div>
+                <div class="text-xs text-emerald-300">Kunci Jawaban: <strong>${escapeHtml(item.correctText)}</strong></div>
+                <div class="text-xs text-slate-400">Pembahasan: ${escapeHtml(item.explanation)}</div>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-xs text-slate-400 p-4 rounded-2xl bg-slate-900/70 border border-slate-800">Data ringkasan sampel tersimpan tanpa log 20 butir soal individual. Siswa baru yang bermain akan mencatat seluruh 20 butir jawaban secara rinci.</p>`;
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-2xl bg-indigo-950/50 border border-indigo-400/25">
+          <div><span class="text-xs text-slate-400">Nama:</span> <strong class="text-white block">${escapeHtml(rec.student.fullName)}</strong></div>
+          <div><span class="text-xs text-slate-400">Kelas & Absen:</span> <strong class="text-cyan-300 block">${escapeHtml(rec.student.className)} / Absen ${escapeHtml(rec.student.absentNo)}</strong></div>
+          <div><span class="text-xs text-slate-400">Sekolah:</span> <strong class="text-white block">${escapeHtml(rec.student.schoolName)}</strong></div>
+          <div><span class="text-xs text-slate-400">Total Skor & Nilai:</span> <strong class="text-emerald-300 block">${rec.totalScore}/400 (Nilai: ${rec.finalGrade} • ${escapeHtml(rec.predicate)})</strong></div>
+        </div>
+        <div class="space-y-3 max-h-[55vh] overflow-y-auto pr-1">${logItems}</div>
+      `;
+
+      openModal('studentDetailModal');
+    }
+
+    function deleteStudentRecord(sessionId) {
+      if (!isTeacherAuthenticated()) return;
+      const target = getStudentRecords().find(r => r.sessionId === sessionId);
+      const label = target?.student?.fullName || sessionId;
+      // Non-blocking inline confirmation toast/action via custom prompt card
+      const container = document.getElementById('toastContainer');
+      const card = document.createElement('div');
+      card.className = 'pointer-events-auto p-4 rounded-2xl bg-slate-950 border border-rose-500/60 shadow-2xl text-xs text-white space-y-2.5';
+      card.innerHTML = `
+        <p class="font-semibold">Hapus permanen hasil milik <strong>${escapeHtml(label)}</strong>?</p>
+        <div class="flex justify-end gap-2">
+          <button id="cancelDelBtn" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer">Batal</button>
+          <button id="confirmDelBtn" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer">Ya, Hapus</button>
+        </div>
+      `;
+      container.appendChild(card);
+
+      card.querySelector('#cancelDelBtn').onclick = () => card.remove();
+      card.querySelector('#confirmDelBtn').onclick = () => {
+        const updated = getStudentRecords().filter(r => r.sessionId !== sessionId);
+        saveStudentRecords(updated);
+        card.remove();
+        showToast(`Data hasil ${label} telah dihapus.`, 'info');
+        renderCurrentView();
+      };
+    }
+
+    function resetTeacherDemoSession() {
+      if (!isTeacherAuthenticated()) return;
+      showToast('Filter & tampilan sesi guru telah direset.', 'info');
+      renderCurrentView();
+    }
+
+    function exportTeacherRecordsCSV() {
+      if (!isTeacherAuthenticated()) return;
+      const records = getFilteredSortedRecords();
+      const headers = [
+        'No', 'Nama Siswa', 'Kelas', 'Nomor Absen', 'Nama Sekolah',
+        'Skor Level 1', 'Skor Level 2', 'Skor Level 3', 'Skor Level 4',
+        'Total Skor', 'Nilai Akhir', 'Predikat', 'Benar', 'Salah', 'Tidak Terjawab', 'Tanggal Penyelesaian'
+      ];
+      const rows = records.map((r, idx) => [
+        idx + 1,
+        r.student?.fullName || '',
+        r.student?.className || '',
+        r.student?.absentNo || '',
+        r.student?.schoolName || '',
+        r.levelScores?.[1] ?? 0,
+        r.levelScores?.[2] ?? 0,
+        r.levelScores?.[3] ?? 0,
+        r.levelScores?.[4] ?? 0,
+        r.totalScore ?? 0,
+        r.finalGrade ?? 0,
+        r.predicate || '',
+        r.correctCount ?? 0,
+        r.wrongCount ?? 0,
+        r.unansweredCount ?? 0,
+        r.completedAt || ''
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Genetics_Adventure_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      showToast('Laporan CSV berhasil diekspor!', 'success');
+    }
+
+    function initTeacherCharts() {
+      if (typeof Chart === 'undefined') return;
+      const records = getStudentRecords().filter(r => r.completed);
+
+      // Destroy previous chart instances if any
+      Object.values(state.charts).forEach(ch => ch && ch.destroy && ch.destroy());
+      state.charts = {};
+
+      renderTeacherTableRows();
+
+      // 1. Level Averages
+      const levelAvgs = [1, 2, 3, 4].map(lvl => {
+        if (!records.length) return 0;
+        const sum = records.reduce((acc, r) => acc + (r.levelScores?.[lvl] || 0), 0);
+        return Number((sum / records.length).toFixed(1));
+      });
+
+      const ctx1 = document.getElementById('chartLevelAvg');
+      if (ctx1) {
+        state.charts.levelAvg = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: ['Level 1', 'Level 2', 'Level 3', 'Level 4'],
+            datasets: [{
+              label: 'Rata-Rata Skor',
+              data: levelAvgs,
+              backgroundColor: ['rgba(34,211,238,0.7)', 'rgba(52,211,153,0.7)', 'rgba(96,165,250,0.7)', 'rgba(192,132,252,0.7)'],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 0, max: 100, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#cbd5e1' } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 2. Score Distribution
+      const buckets = [0, 0, 0, 0, 0]; // <60, 60-69, 70-79, 80-89, 90-100
+      records.forEach(r => {
+        const g = Number(r.finalGrade) || 0;
+        if (g < 60) buckets[0]++;
+        else if (g < 70) buckets[1]++;
+        else if (g < 80) buckets[2]++;
+        else if (g < 90) buckets[3]++;
+        else buckets[4]++;
+      });
+
+      const ctx2 = document.getElementById('chartScoreDist');
+      if (ctx2) {
+        state.charts.scoreDist = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: ['<60', '60–69', '70–79', '80–89', '90–100'],
+            datasets: [{
+              label: 'Jumlah Siswa',
+              data: buckets,
+              backgroundColor: 'rgba(168, 85, 247, 0.72)',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8' } }, x: { ticks: { color: '#cbd5e1' } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 3. Correct vs Wrong / Unanswered
+      const totalCorrect = records.reduce((a, b) => a + (b.correctCount || 0), 0);
+      const totalWrong = records.reduce((a, b) => a + (b.wrongCount || 0), 0);
+      const totalUnans = records.reduce((a, b) => a + (b.unansweredCount || 0), 0);
+
+      const ctx3 = document.getElementById('chartAnswerRatio');
+      if (ctx3) {
+        state.charts.answerRatio = new Chart(ctx3, {
+          type: 'doughnut',
+          data: {
+            labels: ['Benar', 'Salah', 'Tidak Terjawab'],
+            datasets: [{
+              data: [totalCorrect, totalWrong, totalUnans],
+              backgroundColor: ['#10b981', '#f43f5e', '#f59e0b']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#e2e8f0' } } }
+          }
+        });
+      }
+
+      // 4. Success Rate (>= 60 vs < 60)
+      const passNum = records.filter(r => (Number(r.finalGrade) || 0) >= 60).length;
+      const failNum = Math.max(0, records.length - passNum);
+
+      const ctx4 = document.getElementById('chartSuccessRate');
+      if (ctx4) {
+        state.charts.successRate = new Chart(ctx4, {
+          type: 'pie',
+          data: {
+            labels: ['Mencapai Target (≥ 60)', 'Belum Mencapai Target (< 60)'],
+            datasets: [{
+              data: [passNum, failNum],
+              backgroundColor: ['#06b6d4', '#64748b']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#e2e8f0' } } }
+          }
+        });
+      }
+    }
+
+    function openLeaderboardModal() {
+      soundEngine.sfxClick();
+      if (!isLeaderboardEnabled() && !isTeacherAuthenticated()) {
+        showToast('Peringkat siswa saat ini belum diaktifkan oleh guru.', 'info');
+        return;
+      }
+
+      const ranked = getStudentRecords()
+        .filter(r => r.completed)
+        .sort((a, b) => {
+          const sDiff = (b.totalScore || 0) - (a.totalScore || 0);
+          if (sDiff !== 0) return sDiff;
+          return (a.totalDurationSec || 99999) - (b.totalDurationSec || 99999);
+        });
+
+      const container = document.getElementById('leaderboardContent');
+      if (!ranked.length) {
+        container.innerHTML = `<p class="text-sm text-slate-400 py-6 text-center">Belum ada siswa yang menyelesaikan permainan.</p>`;
+      } else {
+        container.innerHTML = `
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 text-amber-300">
+                <th class="py-2.5 px-3">Peringkat</th>
+                <th class="py-2.5 px-3">Nama</th>
+                <th class="py-2.5 px-3">Kelas</th>
+                <th class="py-2.5 px-3">Skor</th>
+                <th class="py-2.5 px-3">Nilai</th>
+                <th class="py-2.5 px-3">Waktu</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              ${ranked.map((r, idx) => `
+                <tr>
+                  <td class="py-2.5 px-3 font-bold">${idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : '#' + (idx + 1)}</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">${escapeHtml(r.student?.fullName || '-')}</td>
+                  <td class="py-2.5 px-3 text-cyan-200">${escapeHtml(r.student?.className || '-')}</td>
+                  <td class="py-2.5 px-3 font-bold text-amber-300">${r.totalScore}</td>
+                  <td class="py-2.5 px-3 font-bold text-emerald-300">${r.finalGrade}</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-400">${r.totalDurationSec || 0}d</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      openModal('leaderboardModal');
+    }
+
+    // ============================================================================
+    // 11. UTILITAS VISUAL & INISIALISASI
+    // ============================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function triggerConfettiBurst(count = 70) {
+      const layer = document.getElementById('confettiLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      layer.classList.remove('hidden');
+
+      const palette = ['#22d3ee', '#a855f7', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.width = (8 + Math.random() * 8) + 'px';
+        piece.style.height = (10 + Math.random() * 10) + 'px';
+        piece.style.backgroundColor = palette[i % palette.length];
+        piece.style.animationDuration = (2.4 + Math.random() * 2.2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        layer.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        layer.innerHTML = '';
+        layer.classList.add('hidden');
+      }, 5200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSecurityAndSeedData();
+      soundEngine.loadPrefs();
+      updateLeaderboardNavVisibility();
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
